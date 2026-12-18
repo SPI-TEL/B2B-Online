@@ -277,61 +277,28 @@
     </section>
 
     <!-- ==================== GRÁFICOS GERENCIAIS ==================== -->
-    <!-- Linha 1: Evolutivo Diário (largura maior) + Status Operacional -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-      <!-- Gráfico Evolutivo Diário -->
-      <div class="lg:col-span-2 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-5 shadow-sm flex flex-col">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+    <!-- Linha única: 1/4 TMR | 2/4 Volume por Regional SPI | 1/4 Status Operacional -->
+    <section class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+      <!-- 1/4 da linha: Gráfico de TMR (barras verticais com valor no topo e % na base) -->
+      <div class="lg:col-span-1 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-5 shadow-sm flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <h2 class="text-base font-bold text-slate-900 dark:text-white">
-              Fluxo Evolutivo Diário
-              <span class="text-xs font-normal text-slate-500 dark:text-slate-400 ml-1">(Fluxo × Outlier por Data de Criação)</span>
-            </h2>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">TMR (Faixas)</h2>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Qtd no topo • % na base</p>
           </div>
-          <div class="flex items-center gap-4 text-xs font-medium text-slate-600 dark:text-slate-300">
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#10b981]"></span>Fluxo</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#ef4444]"></span>Outlier</span>
+          <div class="flex items-center gap-2 text-[11px] font-medium text-slate-600 dark:text-slate-300">
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-[#10b981]"></span>Fluxo</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-[#f59e0b]"></span>Outlier</span>
           </div>
         </div>
-        <div class="relative h-[280px] w-full flex-1">
-          <canvas id="chartEvolution"></canvas>
-        </div>
-      </div>
-
-      <!-- Gráfico de Status Operacional -->
-      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-5 shadow-sm flex flex-col">
-        <div class="mb-4">
-          <h2 class="text-base font-bold text-slate-900 dark:text-white">Status Operacional</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Distribuição atual dos BDs</p>
-        </div>
-        <div class="relative h-[280px] w-full flex-1">
-          <canvas id="chartStatus"></canvas>
-        </div>
-      </div>
-    </section>
-
-    <!-- Linha 2: Faixas TMR + Regional SPI -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <!-- Gráfico de Faixas TMR -->
-      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-5 shadow-sm flex flex-col">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div>
-            <h2 class="text-base font-bold text-slate-900 dark:text-white">Distribuição por Faixa TMR</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Regra operacional: Fluxo (≤ 24h) vs Outlier (&gt; 24h)</p>
-          </div>
-          <div class="flex items-center gap-3 text-xs font-medium text-slate-600 dark:text-slate-300">
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#10b981]"></span>Fluxo</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#f59e0b]"></span>Outlier</span>
-          </div>
-        </div>
-        <div class="relative h-[270px] w-full flex-1">
+        <div class="relative h-[300px] w-full flex-1">
           <canvas id="chartTmrBands"></canvas>
         </div>
       </div>
 
-      <!-- Gráfico por Regional SPI -->
-      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-5 shadow-sm flex flex-col">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <!-- 2/4 da linha: Gráfico de Volume por Regional SPI -->
+      <div class="lg:col-span-2 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-5 shadow-sm flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h2 class="text-base font-bold text-slate-900 dark:text-white">Volume por Regional SPI</h2>
             <p class="text-xs text-slate-500 dark:text-slate-400">Composição empilhada: Fluxo × Outlier</p>
@@ -341,8 +308,19 @@
             <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#f59e0b]"></span>Outlier</span>
           </div>
         </div>
-        <div class="relative h-[270px] w-full flex-1">
+        <div class="relative h-[300px] w-full flex-1">
           <canvas id="chartRegional"></canvas>
+        </div>
+      </div>
+
+      <!-- 1/4 da linha: Gráfico de Pizza/Doughnut do Status Operacional -->
+      <div class="lg:col-span-1 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-5 shadow-sm flex flex-col">
+        <div class="mb-3">
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">Status Operacional</h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Distribuição atual dos BDs (%)</p>
+        </div>
+        <div class="relative h-[300px] w-full flex-1">
+          <canvas id="chartStatus"></canvas>
         </div>
       </div>
     </section>
@@ -1141,52 +1119,164 @@
       // Destroi instâncias anteriores
       Object.values(charts).forEach(c => c && c.destroy());
 
-      // 1) Gráfico Evolutivo Diário
-      const byDay = {};
-      filteredRecords.forEach(r => {
-        const key = extractDateSortable(r.dataCriacao);
-        if (!key) return;
-        if (!byDay[key]) byDay[key] = { label: extractDateDDMM(r.dataCriacao), fluxo: 0, outlier: 0 };
-        if (r.tmrType === 'Fluxo') byDay[key].fluxo++;
-        else byDay[key].outlier++;
-      });
-      const dayKeys = Object.keys(byDay).sort();
-      charts.evolution = new Chart(document.getElementById('chartEvolution'), {
+      const total = filteredRecords.length || 1;
+
+      // 1) Gráfico de TMR (1/4) - Barras Verticais com Qtd no topo e % na base
+      const bandCounts = {};
+      TMR_BAND_ORDER.forEach(b => bandCounts[b] = 0);
+      filteredRecords.forEach(r => bandCounts[r.tmrBand] = (bandCounts[r.tmrBand] || 0) + 1);
+      const bandColors = TMR_BAND_ORDER.map((b, idx) => idx < 3 ? '#10b981' : (idx < 5 ? '#f59e0b' : '#ef4444'));
+
+      const tmrCustomLabelsPlugin = {
+        id: 'tmrCustomLabels',
+        afterDatasetsDraw(chart) {
+          const { ctx, scales: { y } } = chart;
+          const meta = chart.getDatasetMeta(0);
+          ctx.save();
+          ctx.textAlign = 'center';
+
+          meta.data.forEach((bar, index) => {
+            const val = chart.data.datasets[0].data[index];
+            const pct = ((val / total) * 100).toFixed(0) + '%';
+
+            // Valor absoluto na extremidade externa (topo da barra)
+            ctx.font = 'bold 11px Inter, sans-serif';
+            ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(String(val), bar.x, bar.y - 4);
+
+            // Porcentagem (%) na base da barra
+            if (val > 0) {
+              const barHeight = Math.abs(y.bottom - bar.y);
+              ctx.font = 'bold 9.5px Inter, sans-serif';
+              if (barHeight >= 18) {
+                ctx.fillStyle = '#ffffff';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText(pct, bar.x, y.bottom - 3);
+              } else {
+                ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText(pct, bar.x, bar.y - 16);
+              }
+            }
+          });
+          ctx.restore();
+        }
+      };
+
+      charts.tmrBands = new Chart(document.getElementById('chartTmrBands'), {
         type: 'bar',
         data: {
-          labels: dayKeys.map(k => byDay[k].label),
+          labels: TMR_BAND_ORDER,
+          datasets: [{
+            label: 'Quantidade',
+            data: TMR_BAND_ORDER.map(b => bandCounts[b]),
+            backgroundColor: bandColors,
+            borderRadius: 6,
+            maxBarThickness: 34
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 24, bottom: 2 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.raw} BDs (${((ctx.raw / total) * 100).toFixed(1).replace('.', ',')}%)`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: textColor, font: { size: 10, weight: '600' }, maxRotation: 40, minRotation: 30 },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: true,
+              suggestedMax: Math.max(...TMR_BAND_ORDER.map(b => bandCounts[b]), 1) * 1.18,
+              ticks: { color: textColor, precision: 0, font: { size: 10 } },
+              grid: { color: gridColor }
+            }
+          }
+        },
+        plugins: [tmrCustomLabelsPlugin]
+      });
+
+      // 2) Gráfico por Regional SPI (2/4) - Barras Empilhadas com total no topo
+      const regMap = {};
+      filteredRecords.forEach(r => {
+        const reg = r.regionalSpi || 'N/I';
+        if (!regMap[reg]) regMap[reg] = { fluxo: 0, outlier: 0 };
+        if (r.tmrType === 'Fluxo') regMap[reg].fluxo++;
+        else regMap[reg].outlier++;
+      });
+      const regLabels = Object.keys(regMap).sort();
+
+      const regionalTotalPlugin = {
+        id: 'regionalTotalLabels',
+        afterDatasetsDraw(chart) {
+          const { ctx } = chart;
+          const metaTop = chart.getDatasetMeta(1);
+          const metaBot = chart.getDatasetMeta(0);
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 11px Inter, sans-serif';
+          ctx.fillStyle = isDark ? '#e2e8f0' : '#1e293b';
+          ctx.textBaseline = 'bottom';
+
+          regLabels.forEach((lbl, idx) => {
+            const sum = regMap[lbl].fluxo + regMap[lbl].outlier;
+            const barTop = metaTop.data[idx];
+            const barBot = metaBot.data[idx];
+            if (barTop && barBot && sum > 0) {
+              const yPos = Math.min(barTop.y, barBot.y);
+              ctx.fillText(String(sum), barTop.x, yPos - 4);
+            }
+          });
+          ctx.restore();
+        }
+      };
+
+      charts.regional = new Chart(document.getElementById('chartRegional'), {
+        type: 'bar',
+        data: {
+          labels: regLabels,
           datasets: [
             {
-              label: 'Fluxo (≤ 24h)',
-              data: dayKeys.map(k => byDay[k].fluxo),
-              backgroundColor: '#10b981',
-              borderRadius: 6,
-              maxBarThickness: 38
+              label: 'Fluxo',
+              data: regLabels.map(l => regMap[l].fluxo),
+              backgroundColor: '#2563eb',
+              borderRadius: 4,
+              maxBarThickness: 48
             },
             {
-              label: 'Outlier (> 24h)',
-              data: dayKeys.map(k => byDay[k].outlier),
-              backgroundColor: '#ef4444',
-              borderRadius: 6,
-              maxBarThickness: 38
+              label: 'Outlier',
+              data: regLabels.map(l => regMap[l].outlier),
+              backgroundColor: '#f59e0b',
+              borderRadius: 4,
+              maxBarThickness: 48
             }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { top: 20 } },
           plugins: {
             legend: { display: false },
             tooltip: { mode: 'index', intersect: false }
           },
           scales: {
-            x: { ticks: { color: textColor, font: { weight: '600' } }, grid: { display: false } },
-            y: { beginAtZero: true, ticks: { color: textColor, precision: 0 }, grid: { color: gridColor } }
+            x: { stacked: true, ticks: { color: textColor, font: { weight: '600' } }, grid: { display: false } },
+            y: { stacked: true, beginAtZero: true, ticks: { color: textColor, precision: 0 }, grid: { color: gridColor } }
           }
-        }
+        },
+        plugins: [regionalTotalPlugin]
       });
 
-      // 2) Gráfico de Status Operacional (Doughnut)
+      // 3) Gráfico de Status Operacional (1/4) - Doughnut / Pizza com % na legenda e tooltip
       const statusCounts = {};
       STATUS_OPTIONS.forEach(s => statusCounts[s] = 0);
       filteredRecords.forEach(r => {
@@ -1206,7 +1296,9 @@
       charts.status = new Chart(document.getElementById('chartStatus'), {
         type: 'doughnut',
         data: {
-          labels: statusLabels.length ? statusLabels : ['Sem dados'],
+          labels: statusLabels.length
+            ? statusLabels.map(l => `${l} (${((statusCounts[l] / total) * 100).toFixed(0)}%)`)
+            : ['Sem dados'],
           datasets: [{
             data: statusLabels.length ? statusLabels.map(l => statusCounts[l]) : [1],
             backgroundColor: statusLabels.length ? statusLabels.map(l => statusColors[l] || '#2563eb') : ['#334155'],
@@ -1217,93 +1309,17 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: '64%',
+          cutout: '58%',
           plugins: {
-            legend: {
-              position: 'bottom',
-              labels: { color: textColor, boxWidth: 10, padding: 10, font: { size: 11 } }
-            }
-          }
-        }
-      });
-
-      // 3) Gráfico de Faixas TMR (Horizontal)
-      const bandCounts = {};
-      TMR_BAND_ORDER.forEach(b => bandCounts[b] = 0);
-      filteredRecords.forEach(r => bandCounts[r.tmrBand] = (bandCounts[r.tmrBand] || 0) + 1);
-      const total = filteredRecords.length || 1;
-      const bandColors = TMR_BAND_ORDER.map((b, idx) => idx < 3 ? '#10b981' : (idx < 5 ? '#f59e0b' : '#ef4444'));
-
-      charts.tmrBands = new Chart(document.getElementById('chartTmrBands'), {
-        type: 'bar',
-        data: {
-          labels: TMR_BAND_ORDER,
-          datasets: [{
-            label: 'Quantidade',
-            data: TMR_BAND_ORDER.map(b => bandCounts[b]),
-            backgroundColor: bandColors,
-            borderRadius: 6,
-            barThickness: 20
-          }]
-        },
-        options: {
-          indexAxis: 'y',
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
             tooltip: {
               callbacks: {
-                label: (ctx) => `${ctx.raw} BDs (${((ctx.raw / total) * 100).toFixed(1)}%)`
+                label: (ctx) => `${ctx.raw} BDs (${((ctx.raw / total) * 100).toFixed(1).replace('.', ',')}%)`
               }
-            }
-          },
-          scales: {
-            x: { beginAtZero: true, ticks: { color: textColor, precision: 0 }, grid: { color: gridColor } },
-            y: { ticks: { color: textColor, font: { weight: '600' } }, grid: { display: false } }
-          }
-        }
-      });
-
-      // 4) Gráfico por Regional SPI (Barras Empilhadas)
-      const regMap = {};
-      filteredRecords.forEach(r => {
-        const reg = r.regionalSpi || 'N/I';
-        if (!regMap[reg]) regMap[reg] = { fluxo: 0, outlier: 0 };
-        if (r.tmrType === 'Fluxo') regMap[reg].fluxo++;
-        else regMap[reg].outlier++;
-      });
-      const regLabels = Object.keys(regMap).sort();
-
-      charts.regional = new Chart(document.getElementById('chartRegional'), {
-        type: 'bar',
-        data: {
-          labels: regLabels,
-          datasets: [
-            {
-              label: 'Fluxo',
-              data: regLabels.map(l => regMap[l].fluxo),
-              backgroundColor: '#2563eb',
-              borderRadius: 4
             },
-            {
-              label: 'Outlier',
-              data: regLabels.map(l => regMap[l].outlier),
-              backgroundColor: '#f59e0b',
-              borderRadius: 4
+            legend: {
+              position: 'bottom',
+              labels: { color: textColor, boxWidth: 10, padding: 8, font: { size: 10.5 } }
             }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: { mode: 'index', intersect: false }
-          },
-          scales: {
-            x: { stacked: true, ticks: { color: textColor, font: { weight: '600' } }, grid: { display: false } },
-            y: { stacked: true, beginAtZero: true, ticks: { color: textColor, precision: 0 }, grid: { color: gridColor } }
           }
         }
       });
