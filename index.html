@@ -65,86 +65,101 @@
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-[#0b1120] dark:text-slate-100 min-h-screen antialiased">
 
-  <!-- Container Principal -->
-  <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+  <!-- Container Principal (Modo Gestão à Vista Compacto) -->
+  <div class="max-w-[1600px] mx-auto px-3 py-2 space-y-2.5">
 
-    <!-- ==================== HEADER ==================== -->
-    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-4 sm:p-5 shadow-sm">
-      <div class="flex items-start sm:items-center gap-3.5">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center shadow-lg shadow-blue-500/20 shrink-0">
-          <i data-lucide="bar-chart-3" class="w-6 h-6 text-white"></i>
+    <!-- ==================== HEADER COMPACTO ==================== -->
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-xl px-3.5 py-2 shadow-sm">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 text-white"></i>
         </div>
         <div class="min-w-0">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
               Operação B2B O&amp;M
             </h1>
-            <span id="dataSourceBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25">
-              <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+            <span id="dataSourceBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
               Carregando dados...
             </span>
           </div>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-none mt-0.5">
             Acompanhamento de BDs, SLA/TMR (Fluxo × Outlier) &amp; Gestão de Status
           </p>
         </div>
       </div>
 
       <!-- Ações do Header -->
-      <div class="flex flex-wrap items-center gap-2.5">
-        <button id="btnRefresh" onclick="loadData(true)" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#2563eb] hover:bg-blue-700 text-white transition shadow-sm shadow-blue-600/20 cursor-pointer">
-          <i data-lucide="refresh-cw" id="iconRefresh" class="w-4 h-4"></i>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btnRefresh" onclick="loadData(true)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#2563eb] hover:bg-blue-700 text-white transition shadow-sm shadow-blue-600/20 cursor-pointer">
+          <i data-lucide="refresh-cw" id="iconRefresh" class="w-3.5 h-3.5"></i>
           <span>Atualizar</span>
         </button>
 
-        <button onclick="exportFilteredCSV()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#10b981] hover:bg-emerald-600 text-white transition shadow-sm shadow-emerald-600/20 cursor-pointer">
-          <i data-lucide="download" class="w-4 h-4"></i>
+        <button onclick="exportFilteredCSV()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#10b981] hover:bg-emerald-600 text-white transition shadow-sm shadow-emerald-600/20 cursor-pointer">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
           <span>Exportar CSV</span>
         </button>
 
-        <button id="btnThemeToggle" onclick="toggleTheme()" title="Alternar tema Claro/Escuro" class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#1f2937] dark:hover:bg-slate-700 text-slate-700 dark:text-amber-400 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
-          <i data-lucide="sun" id="themeIconSun" class="w-4 h-4 hidden dark:block"></i>
-          <i data-lucide="moon" id="themeIconMoon" class="w-4 h-4 block dark:hidden"></i>
+        <button id="btnThemeToggle" onclick="toggleTheme()" title="Alternar tema Claro/Escuro" class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1f2937] dark:hover:bg-slate-700 text-slate-700 dark:text-amber-400 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+          <i data-lucide="sun" id="themeIconSun" class="w-3.5 h-3.5 hidden dark:block"></i>
+          <i data-lucide="moon" id="themeIconMoon" class="w-3.5 h-3.5 block dark:hidden"></i>
         </button>
       </div>
     </header>
 
-    <!-- ==================== BARRA DE FILTROS ==================== -->
-    <section class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-4 shadow-sm space-y-3">
+    <!-- ==================== BARRA DE FILTROS COMPACTA ==================== -->
+    <section class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-xl p-2.5 shadow-sm space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          <i data-lucide="filter" class="w-3.5 h-3.5 text-blue-500"></i>
-          <span>Filtros</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <i data-lucide="filter" class="w-3 h-3 text-blue-500"></i>
+            <span>Filtros</span>
+          </div>
+          <!-- Botões Toggle Rápidos de Situação (Ativos / Parados) -->
+          <div class="inline-flex items-center bg-slate-100 dark:bg-[#0b1120] p-0.5 rounded-lg border border-slate-200 dark:border-[#1f2937]" role="group" aria-label="Filtro rápido de Situação">
+            <button type="button" id="btnSitTodos" onclick="setSituacaoFilter('')" class="sit-btn px-2 py-0.5 rounded-md text-[11px] font-semibold transition bg-[#2563eb] text-white cursor-pointer">
+              Todos <span id="cntSitTodos" class="opacity-80">(0)</span>
+            </button>
+            <button type="button" id="btnSitAtivo" onclick="setSituacaoFilter('Ativo')" class="sit-btn px-2 py-0.5 rounded-md text-[11px] font-semibold transition text-slate-600 dark:text-slate-300 hover:text-emerald-500 cursor-pointer">
+              Ativos <span id="cntSitAtivo" class="opacity-80">(0)</span>
+            </button>
+            <button type="button" id="btnSitParado" onclick="setSituacaoFilter('Parado')" class="sit-btn px-2 py-0.5 rounded-md text-[11px] font-semibold transition text-slate-600 dark:text-slate-300 hover:text-amber-500 cursor-pointer">
+              Parados <span id="cntSitParado" class="opacity-80">(0)</span>
+            </button>
+          </div>
         </div>
-        <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
-          <div class="flex items-center gap-1.5">
+
+        <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+          <div class="flex items-center gap-1">
             <span>Base TMR:</span>
-            <select id="tmrMetricSelect" onchange="applyFilters()" class="bg-slate-100 dark:bg-[#0b1120] border border-slate-300 dark:border-[#1f2937] rounded-lg px-2 py-1 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select id="tmrMetricSelect" onchange="applyFilters()" class="bg-slate-100 dark:bg-[#0b1120] border border-slate-300 dark:border-[#1f2937] rounded-md px-1.5 h-6 text-[11px] font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500">
               <option value="gestor">Tempo Gestor</option>
               <option value="atendimento">Tempo Atendimento</option>
             </select>
           </div>
           <span class="hidden sm:inline text-slate-300 dark:text-slate-700">|</span>
           <span id="lastReadInfo" class="font-medium">Última leitura: --:--:--</span>
-          <span id="filteredCountPill" class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-[#0b1120] border border-slate-200 dark:border-[#1f2937] font-semibold text-slate-700 dark:text-slate-300">
+          <span id="filteredCountPill" class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-[#0b1120] border border-slate-200 dark:border-[#1f2937] font-semibold text-slate-700 dark:text-slate-300">
             0 reg. exibidos
           </span>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+      <div class="grid grid-cols-2 md:grid-cols-6 gap-2">
         <!-- Regional SPI -->
         <div>
-          <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Regional SPI</label>
-          <select id="filterRegional" onchange="applyFilters()" class="w-full bg-slate-50 dark:bg-[#0b1120] border border-slate-300 dark:border-[#1f2937] rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-0.5">Regional SPI</label>
+          <select id="filterRegional" onchange="applyFilters()" class="w-full h-7 bg-slate-50 dark:bg-[#0b1120] border border-slate-300 dark:border-[#1f2937] rounded-lg px-2 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500">
             <option value="">Todas as Regionais</option>
           </select>
         </div>
 
         <!-- Tipo TMR -->
         <div>
-          <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Tipo TMR</label>
-          <select id="filterTmrType" onchange="applyFilters()" class="w-full bg-slate-50 dark:bg-[#0b1120] border border-slate-300 dark:border-[#1f2937] rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-0.5">Tipo TMR</label>
+          <select id="filterTmrType" onchange="applyFilters()" class="w-full h-7 bg-slate-50 dark:bg-[#0b1120] border border-slate-300 dark:border-[#1f2937] rounded-lg px-2 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500">
             <option value="">Todos (Fluxo + Outlier)</option>
             <option value="Fluxo">Fluxo (≤ 24h)</option>
             <option value="Outlier">Outlier (&gt; 24h)</option>
@@ -153,8 +168,8 @@
 
         <!-- Faixa TMR -->
         <div>
-          <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Faixa TMR</label>
-          <select id="filterTmrBand" onchange="applyFilters()" class="w-full bg-slate-50 dark:bg-[#0b1120] border border-slate-300 dark:border-[#1f2937] rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-0.5">Faixa TMR</label>
+          <select id="filterTmrBand" onchange="applyFilters()" class="w-full h-7 bg-slate-50 dark:bg-[#0b1120] border border-slate-300 dark:border-[#1f2937] rounded-lg px-2 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500">
             <option value="">Todas as Faixas</option>
             <option value="Ate 4h">Ate 4h (Fluxo)</option>
             <option value="ate 12h">ate 12h (Fluxo)</option>
@@ -166,10 +181,22 @@
           </select>
         </div>
 
+        <!-- Reincidência (Tipo abert) -->
+        <div>
+          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-0.5">Reincidência (Tipo Abert.)</label>
+          <select id="filterTipoAbert" onchange="applyFilters()" class="w-full h-7 bg-slate-50 dark:bg-[#0b1120] border border-slate-300 dark:border-[#1f2937] rounded-lg px-2 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500">
+            <option value="">Todos</option>
+            <option value="reincidente">Todas Reincidentes (7d/30d)</option>
+            <option value="7">Repetida 7 Dias</option>
+            <option value="30">Repetida 30 Dias</option>
+            <option value="inicial">Inicial (Não reinc.)</option>
+          </select>
+        </div>
+
         <!-- Status Operacional -->
         <div>
-          <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Status Operacional</label>
-          <select id="filterStatusOp" onchange="applyFilters()" class="w-full bg-slate-50 dark:bg-[#0b1120] border border-slate-300 dark:border-[#1f2937] rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-0.5">Status Operacional</label>
+          <select id="filterStatusOp" onchange="applyFilters()" class="w-full h-7 bg-slate-50 dark:bg-[#0b1120] border border-slate-300 dark:border-[#1f2937] rounded-lg px-2 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500">
             <option value="">Todos os Status</option>
             <option value="Em fila de atendimento">Em fila de atendimento</option>
             <option value="Acesso">Acesso</option>
@@ -181,26 +208,15 @@
           </select>
         </div>
 
-        <!-- Prazo Anatel -->
-        <div>
-          <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Prazo Anatel</label>
-          <select id="filterAnatel" onchange="applyFilters()" class="w-full bg-slate-50 dark:bg-[#0b1120] border border-slate-300 dark:border-[#1f2937] rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option value="">Todos</option>
-            <option value="encerrado">Encerrado</option>
-            <option value="critico">Menos de 8 horas</option>
-            <option value="contando">Contando prazo</option>
-          </select>
-        </div>
-
         <!-- Busca -->
         <div>
-          <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Busca rápida</label>
-          <div class="flex gap-1.5">
+          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-0.5">Busca rápida</label>
+          <div class="flex gap-1">
             <div class="relative flex-1">
-              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-              <input id="filterSearch" type="text" oninput="applyFilters()" placeholder="Seq, Cliente, Cidade..." class="w-full bg-slate-50 dark:bg-[#0b1120] border border-slate-300 dark:border-[#1f2937] rounded-xl pl-8 pr-2.5 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <i data-lucide="search" class="w-3 h-3 text-slate-400 absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="filterSearch" type="text" oninput="applyFilters()" placeholder="Seq, Cliente, Cidade..." class="w-full h-7 bg-slate-50 dark:bg-[#0b1120] border border-slate-300 dark:border-[#1f2937] rounded-lg pl-6 pr-2 text-xs text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500" />
             </div>
-            <button onclick="clearFilters()" title="Limpar filtros" class="px-2.5 py-2 rounded-xl text-xs font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 border border-slate-200 dark:border-[#1f2937] transition whitespace-nowrap cursor-pointer">
+            <button onclick="clearFilters()" title="Limpar filtros" class="h-7 px-2 rounded-lg text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 border border-slate-200 dark:border-[#1f2937] transition whitespace-nowrap cursor-pointer">
               Limpar
             </button>
           </div>
@@ -208,141 +224,143 @@
       </div>
     </section>
 
-    <!-- ==================== 5 CARDS KPI ==================== -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+    <!-- ==================== 5 CARDS KPI COMPACTOS ==================== -->
+    <section class="grid grid-cols-2 md:grid-cols-5 gap-2.5">
       <!-- KPI 1: Total de BDs -->
-      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-4 sm:p-5 shadow-sm hover:border-blue-500/40 transition">
+      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-xl px-3 py-2 shadow-sm hover:border-blue-500/40 transition">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total de BDs</span>
-          <i data-lucide="layers" class="w-4 h-4 text-[#2563eb]"></i>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total de BDs</span>
+          <i data-lucide="layers" class="w-3.5 h-3.5 text-[#2563eb]"></i>
         </div>
-        <div class="mt-2 flex items-baseline gap-2">
-          <span id="kpiTotal" class="text-3xl font-extrabold text-[#2563eb] tracking-tight">0</span>
-          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">BDs</span>
+        <div class="mt-1 flex items-baseline gap-1.5">
+          <span id="kpiTotal" class="text-2xl font-extrabold text-[#2563eb] leading-none tracking-tight">0</span>
+          <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">BDs</span>
         </div>
-        <p id="kpiTotalSub" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Média: 0,0 BDs/dia</p>
+        <p id="kpiTotalSub" class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">Média: 0,0 BDs/dia</p>
       </div>
 
       <!-- KPI 2: Fluxo -->
-      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-4 sm:p-5 shadow-sm hover:border-emerald-500/40 transition">
+      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-xl px-3 py-2 shadow-sm hover:border-emerald-500/40 transition">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Fluxo (≤ 24h)</span>
-          <i data-lucide="check-circle-2" class="w-4 h-4 text-[#10b981]"></i>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Fluxo (≤ 24h)</span>
+          <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-[#10b981]"></i>
         </div>
-        <div class="mt-2 flex items-baseline gap-2">
-          <span id="kpiFluxo" class="text-3xl font-extrabold text-[#10b981] tracking-tight">0</span>
-          <span id="kpiFluxoPct" class="text-sm font-bold text-emerald-600 dark:text-emerald-400">0,0%</span>
+        <div class="mt-1 flex items-baseline gap-1.5">
+          <span id="kpiFluxo" class="text-2xl font-extrabold text-[#10b981] leading-none tracking-tight">0</span>
+          <span id="kpiFluxoPct" class="text-xs font-bold text-emerald-600 dark:text-emerald-400">0,0%</span>
         </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Dentro do padrão operacional</p>
+        <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">Dentro do padrão operacional</p>
       </div>
 
       <!-- KPI 3: Outliers -->
-      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-4 sm:p-5 shadow-sm hover:border-amber-500/40 transition">
+      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-xl px-3 py-2 shadow-sm hover:border-amber-500/40 transition">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Outliers (&gt; 24h)</span>
-          <i data-lucide="alert-triangle" class="w-4 h-4 text-[#f59e0b]"></i>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Outliers (&gt; 24h)</span>
+          <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-[#f59e0b]"></i>
         </div>
-        <div class="mt-2 flex items-baseline gap-2">
-          <span id="kpiOutlier" class="text-3xl font-extrabold text-[#f59e0b] tracking-tight">0</span>
-          <span id="kpiOutlierPct" class="text-sm font-bold text-amber-600 dark:text-amber-400">0,0%</span>
+        <div class="mt-1 flex items-baseline gap-1.5">
+          <span id="kpiOutlier" class="text-2xl font-extrabold text-[#f59e0b] leading-none tracking-tight">0</span>
+          <span id="kpiOutlierPct" class="text-xs font-bold text-amber-600 dark:text-amber-400">0,0%</span>
         </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Acima de 1 dia em gestão</p>
+        <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">Acima de 1 dia em gestão</p>
       </div>
 
-      <!-- KPI 4: Prazo Anatel Crítico / Encerrado -->
-      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-4 sm:p-5 shadow-sm hover:border-red-500/40 transition">
+      <!-- KPI 4: Reincidência (Tipo abert) -->
+      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-xl px-3 py-2 shadow-sm hover:border-purple-500/40 transition">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Anatel Crítico / Enc.</span>
-          <i data-lucide="clock-alert" class="w-4 h-4 text-[#ef4444]"></i>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Reincidência</span>
+          <i data-lucide="repeat" class="w-3.5 h-3.5 text-purple-500"></i>
         </div>
-        <div class="mt-2 flex items-baseline gap-2">
-          <span id="kpiAnatel" class="text-3xl font-extrabold text-[#ef4444] tracking-tight">0</span>
-          <span id="kpiAnatelPct" class="text-sm font-bold text-red-600 dark:text-red-400">0,0%</span>
+        <div class="mt-1 flex items-baseline gap-1.5">
+          <span id="kpiReinc" class="text-2xl font-extrabold text-purple-500 leading-none tracking-tight">0</span>
+          <span id="kpiReincPct" class="text-xs font-bold text-purple-600 dark:text-purple-400">0,0%</span>
         </div>
-        <p id="kpiAnatelSub" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">0 encerrados • 0 &lt; 8h</p>
+        <p id="kpiReincSub" class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">0 (7d) • 0 (30d)</p>
       </div>
 
       <!-- KPI 5: Resolvidos / Em Atendimento -->
-      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-4 sm:p-5 shadow-sm hover:border-blue-400/40 transition">
+      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-xl px-3 py-2 shadow-sm hover:border-sky-500/40 transition col-span-2 md:col-span-1">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Resolvidos / Em Atend.</span>
-          <i data-lucide="activity" class="w-4 h-4 text-sky-400"></i>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Resolvidos / Em Atend.</span>
+          <i data-lucide="activity" class="w-3.5 h-3.5 text-sky-400"></i>
         </div>
-        <div class="mt-2 flex items-baseline gap-2">
-          <span id="kpiAtend" class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">0</span>
-          <span id="kpiAtendPct" class="text-sm font-bold text-sky-600 dark:text-sky-400">0,0%</span>
+        <div class="mt-1 flex items-baseline gap-1.5">
+          <span id="kpiAtend" class="text-2xl font-extrabold text-slate-900 dark:text-white leading-none tracking-tight">0</span>
+          <span id="kpiAtendPct" class="text-xs font-bold text-sky-600 dark:text-sky-400">0,0%</span>
         </div>
-        <p id="kpiAtendSub" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">0 resolvidos • 0 em atendimento</p>
+        <p id="kpiAtendSub" class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">0 resolvidos • 0 em atend.</p>
       </div>
     </section>
 
-    <!-- ==================== GRÁFICOS GERENCIAIS ==================== -->
+    <!-- ==================== GRÁFICOS GERENCIAIS COMPACTOS ==================== -->
     <!-- Linha única: 1/4 TMR | 2/4 Volume por Regional SPI | 1/4 Status Operacional -->
-    <section class="grid grid-cols-1 lg:grid-cols-4 gap-4">
-      <!-- 1/4 da linha: Gráfico de TMR (barras verticais com valor no topo e % na base) -->
-      <div class="lg:col-span-1 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-5 shadow-sm flex flex-col">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+    <section class="grid grid-cols-1 lg:grid-cols-4 gap-2.5">
+      <!-- 1/4 da linha: Gráfico de TMR -->
+      <div class="lg:col-span-1 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-xl p-2.5 shadow-sm flex flex-col">
+        <div class="flex items-center justify-between gap-1 mb-1">
           <div>
-            <h2 class="text-base font-bold text-slate-900 dark:text-white">TMR (Faixas)</h2>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">Qtd no topo • % na base</p>
+            <h2 class="text-xs font-bold text-slate-900 dark:text-white leading-tight">TMR (Faixas)</h2>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400">Qtd no topo • % na base</p>
           </div>
-          <div class="flex items-center gap-2 text-[11px] font-medium text-slate-600 dark:text-slate-300">
+          <div class="flex items-center gap-1.5 text-[10px] font-medium text-slate-600 dark:text-slate-300">
             <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-[#10b981]"></span>Fluxo</span>
             <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-[#f59e0b]"></span>Outlier</span>
           </div>
         </div>
-        <div class="relative h-[300px] w-full flex-1">
+        <div class="relative h-[220px] w-full">
           <canvas id="chartTmrBands"></canvas>
         </div>
       </div>
 
       <!-- 2/4 da linha: Gráfico de Volume por Regional SPI -->
-      <div class="lg:col-span-2 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-5 shadow-sm flex flex-col">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div class="lg:col-span-2 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-xl p-2.5 shadow-sm flex flex-col">
+        <div class="flex items-center justify-between gap-2 mb-1">
           <div>
-            <h2 class="text-base font-bold text-slate-900 dark:text-white">Volume por Regional SPI</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Composição empilhada: Fluxo × Outlier</p>
+            <h2 class="text-xs font-bold text-slate-900 dark:text-white leading-tight">Volume por Regional SPI</h2>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400">Composição empilhada: Fluxo × Outlier</p>
           </div>
-          <div class="flex items-center gap-3 text-xs font-medium text-slate-600 dark:text-slate-300">
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#2563eb]"></span>Fluxo</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#f59e0b]"></span>Outlier</span>
+          <div class="flex items-center gap-2.5 text-[10px] font-medium text-slate-600 dark:text-slate-300">
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-[#2563eb]"></span>Fluxo</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-[#f59e0b]"></span>Outlier</span>
           </div>
         </div>
-        <div class="relative h-[300px] w-full flex-1">
+        <div class="relative h-[220px] w-full">
           <canvas id="chartRegional"></canvas>
         </div>
       </div>
 
       <!-- 1/4 da linha: Gráfico de Pizza/Doughnut do Status Operacional -->
-      <div class="lg:col-span-1 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-5 shadow-sm flex flex-col">
-        <div class="mb-3">
-          <h2 class="text-base font-bold text-slate-900 dark:text-white">Status Operacional</h2>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">Distribuição atual dos BDs (%)</p>
+      <div class="lg:col-span-1 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-xl p-2.5 shadow-sm flex flex-col">
+        <div class="mb-1">
+          <h2 class="text-xs font-bold text-slate-900 dark:text-white leading-tight">Status Operacional</h2>
+          <p class="text-[10px] text-slate-500 dark:text-slate-400">Distribuição atual dos BDs (%)</p>
         </div>
-        <div class="relative h-[300px] w-full flex-1">
+        <div class="relative h-[220px] w-full">
           <canvas id="chartStatus"></canvas>
         </div>
       </div>
     </section>
 
     <!-- ==================== RESUMO TABULAR: TOTAIS POR REGIONAL SPI ==================== -->
-    <section class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-5 shadow-sm">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+    <section class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-xl p-3 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
         <div>
-          <h2 class="text-base font-bold text-slate-900 dark:text-white">Totais por Regional SPI</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Resumo consolidado de volumetria, % de participação, TMR e Prazo Anatel encerrado</p>
+          <h2 class="text-xs font-bold text-slate-900 dark:text-white">Totais por Regional SPI</h2>
+          <p class="text-[10px] text-slate-500 dark:text-slate-400">Volumetria, % de participação, Ativos/Parados, TMR e Reincidência</p>
         </div>
       </div>
       <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs sm:text-sm">
+        <table class="w-full text-left text-xs">
           <thead>
-            <tr class="border-b border-slate-200 dark:border-[#1f2937] text-slate-500 dark:text-slate-400 uppercase text-[11px] tracking-wider">
-              <th class="py-2.5 px-3 font-semibold">Regional SPI</th>
-              <th class="py-2.5 px-3 font-semibold text-right">Total</th>
-              <th class="py-2.5 px-3 font-semibold text-right">% Part.</th>
-              <th class="py-2.5 px-3 font-semibold text-right text-emerald-600 dark:text-emerald-400">Fluxo</th>
-              <th class="py-2.5 px-3 font-semibold text-right text-amber-600 dark:text-amber-400">Outlier</th>
-              <th class="py-2.5 px-3 font-semibold text-right text-red-600 dark:text-red-400">Prazo Encerrado</th>
+            <tr class="border-b border-slate-200 dark:border-[#1f2937] text-slate-500 dark:text-slate-400 uppercase text-[10px] tracking-wider">
+              <th class="py-1.5 px-2.5 font-semibold">Regional SPI</th>
+              <th class="py-1.5 px-2.5 font-semibold text-right">Total</th>
+              <th class="py-1.5 px-2.5 font-semibold text-right">% Part.</th>
+              <th class="py-1.5 px-2.5 font-semibold text-right text-emerald-600 dark:text-emerald-400">Ativos</th>
+              <th class="py-1.5 px-2.5 font-semibold text-right text-slate-500 dark:text-slate-300">Parados</th>
+              <th class="py-1.5 px-2.5 font-semibold text-right text-emerald-600 dark:text-emerald-400">Fluxo</th>
+              <th class="py-1.5 px-2.5 font-semibold text-right text-amber-600 dark:text-amber-400">Outlier</th>
+              <th class="py-1.5 px-2.5 font-semibold text-right text-purple-600 dark:text-purple-400">Reincidência</th>
             </tr>
           </thead>
           <tbody id="regionalSummaryBody" class="divide-y divide-slate-100 dark:divide-[#1f2937]/70">
@@ -353,44 +371,47 @@
     </section>
 
     <!-- ==================== TABELA DETALHADA ==================== -->
-    <section class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl shadow-sm overflow-hidden">
-      <div class="p-5 border-b border-slate-200 dark:border-[#1f2937] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+    <section class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-xl shadow-sm overflow-hidden">
+      <div class="px-3.5 py-2.5 border-b border-slate-200 dark:border-[#1f2937] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
-          <h2 class="text-base font-bold text-slate-900 dark:text-white">Tabela Detalhada de BDs</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Clique nos cabeçalhos para ordenar ou em <strong>Gerenciar</strong> para alterar Status e registrar Observações no histórico</p>
+          <h2 class="text-xs font-bold text-slate-900 dark:text-white">Tabela Detalhada de BDs</h2>
+          <p class="text-[10px] text-slate-500 dark:text-slate-400">Clique nos cabeçalhos para ordenar ou em <strong>Gerenciar</strong> para alterar Status e registrar Observações no histórico</p>
         </div>
-        <span id="tableCountBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 self-start sm:self-auto">
+        <span id="tableCountBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 self-start sm:self-auto">
           0 registros
         </span>
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs sm:text-sm">
-          <thead class="bg-slate-50 dark:bg-[#0b1120]/80 border-b border-slate-200 dark:border-[#1f2937] text-slate-500 dark:text-slate-400 uppercase text-[11px] tracking-wider select-none">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 dark:bg-[#0b1120]/80 border-b border-slate-200 dark:border-[#1f2937] text-slate-500 dark:text-slate-400 uppercase text-[10px] tracking-wider select-none">
             <tr>
-              <th onclick="sortTable('seq')" class="py-3 px-4 font-semibold cursor-pointer hover:text-blue-500 transition whitespace-nowrap">
+              <th onclick="sortTable('seq')" class="py-2 px-3 font-semibold cursor-pointer hover:text-blue-500 transition whitespace-nowrap">
                 Seq <span id="sort-seq" class="ml-0.5"></span>
               </th>
-              <th onclick="sortTable('cliente')" class="py-3 px-4 font-semibold cursor-pointer hover:text-blue-500 transition">
+              <th onclick="sortTable('cliente')" class="py-2 px-3 font-semibold cursor-pointer hover:text-blue-500 transition">
                 Cliente / Município <span id="sort-cliente" class="ml-0.5"></span>
               </th>
-              <th onclick="sortTable('regionalSpi')" class="py-3 px-4 font-semibold cursor-pointer hover:text-blue-500 transition whitespace-nowrap">
+              <th onclick="sortTable('regionalSpi')" class="py-2 px-3 font-semibold cursor-pointer hover:text-blue-500 transition whitespace-nowrap">
                 Regional SPI <span id="sort-regionalSpi" class="ml-0.5"></span>
               </th>
-              <th onclick="sortTable('indicadorAnatel')" class="py-3 px-4 font-semibold cursor-pointer hover:text-blue-500 transition whitespace-nowrap">
-                Prazo Anatel <span id="sort-indicadorAnatel" class="ml-0.5"></span>
+              <th onclick="sortTable('status')" class="py-2 px-3 font-semibold cursor-pointer hover:text-blue-500 transition whitespace-nowrap">
+                Status BD <span id="sort-status" class="ml-0.5"></span>
               </th>
-              <th onclick="sortTable('tmrSeconds')" class="py-3 px-4 font-semibold cursor-pointer hover:text-blue-500 transition whitespace-nowrap">
+              <th onclick="sortTable('tipoAbert')" class="py-2 px-3 font-semibold cursor-pointer hover:text-blue-500 transition whitespace-nowrap">
+                Tipo Abert. <span id="sort-tipoAbert" class="ml-0.5"></span>
+              </th>
+              <th onclick="sortTable('tmrSeconds')" class="py-2 px-3 font-semibold cursor-pointer hover:text-blue-500 transition whitespace-nowrap">
                 Tempo Gestor <span id="sort-tmrSeconds" class="ml-0.5"></span>
               </th>
-              <th onclick="sortTable('tmrBand')" class="py-3 px-4 font-semibold cursor-pointer hover:text-blue-500 transition whitespace-nowrap">
+              <th onclick="sortTable('tmrBand')" class="py-2 px-3 font-semibold cursor-pointer hover:text-blue-500 transition whitespace-nowrap">
                 Faixa TMR <span id="sort-tmrBand" class="ml-0.5"></span>
               </th>
-              <th onclick="sortTable('statusOp')" class="py-3 px-4 font-semibold cursor-pointer hover:text-blue-500 transition whitespace-nowrap">
+              <th onclick="sortTable('statusOp')" class="py-2 px-3 font-semibold cursor-pointer hover:text-blue-500 transition whitespace-nowrap">
                 Status Operacional <span id="sort-statusOp" class="ml-0.5"></span>
               </th>
-              <th class="py-3 px-4 font-semibold min-w-[200px]">Última Observação</th>
-              <th class="py-3 px-4 font-semibold text-center whitespace-nowrap">Ação</th>
+              <th class="py-2 px-3 font-semibold min-w-[180px]">Última Observação</th>
+              <th class="py-2 px-3 font-semibold text-center whitespace-nowrap">Ação</th>
             </tr>
           </thead>
           <tbody id="detailTableBody" class="divide-y divide-slate-100 dark:divide-[#1f2937]/70">
@@ -400,17 +421,17 @@
       </div>
 
       <!-- Empty State -->
-      <div id="emptyState" class="hidden py-12 text-center px-4">
-        <i data-lucide="inbox" class="w-10 h-10 text-slate-400 mx-auto mb-2"></i>
-        <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">Nenhum BD encontrado com os filtros atuais.</p>
-        <button onclick="clearFilters()" class="mt-3 px-4 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition cursor-pointer">
+      <div id="emptyState" class="hidden py-10 text-center px-4">
+        <i data-lucide="inbox" class="w-8 h-8 text-slate-400 mx-auto mb-2"></i>
+        <p class="text-xs font-semibold text-slate-700 dark:text-slate-300">Nenhum BD encontrado com os filtros atuais.</p>
+        <button onclick="clearFilters()" class="mt-2.5 px-3 py-1 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition cursor-pointer">
           Limpar filtros
         </button>
       </div>
     </section>
 
     <!-- Footer -->
-    <footer class="text-center text-xs text-slate-400 dark:text-slate-500 pb-4">
+    <footer class="text-center text-[11px] text-slate-400 dark:text-slate-500 pb-2">
       Portal B2B O&amp;M — Acompanhamento de BDs • Alterações de Status e Observações salvas localmente no navegador (localStorage)
     </footer>
   </div>
@@ -738,287 +759,55 @@
     let filteredRecords = [];  // Registros após aplicação dos filtros
     let historyStore = {};     // Mapa { [seq]: Array<{ timestamp, operator, prevStatus, newStatus, obs }> }
     let currentSort = { key: 'tmrSeconds', dir: 'desc' };
+    let currentSituacaoFilter = ''; // '', 'Ativo', 'Parado'
     let activeModalSeq = null;
     let charts = {};
-
-    // -------------------------------------------------------------------------
-    // INICIALIZAÇÃO
-    // -------------------------------------------------------------------------
-    window.addEventListener('DOMContentLoaded', () => {
-      initTheme();
-      loadHistoryStore();
-      if (window.lucide) lucide.createIcons();
-      loadData(false);
-    });
-
-    // -------------------------------------------------------------------------
-    // TEMA CLARO / ESCURO
-    // -------------------------------------------------------------------------
-    function initTheme() {
-      const saved = localStorage.getItem(STORAGE_KEY_THEME);
-      if (saved === 'light') {
-        document.documentElement.classList.remove('dark');
-      } else {
-        document.documentElement.classList.add('dark');
-      }
-    }
-
-    function toggleTheme() {
-      const isDark = document.documentElement.classList.toggle('dark');
-      localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
-      if (window.lucide) lucide.createIcons();
-      renderCharts(); // Atualiza cores de texto/grade dos gráficos
-    }
-
-    // -------------------------------------------------------------------------
-    // PERSISTÊNCIA LOCAL (HISTÓRICO DE STATUS E OBSERVAÇÕES)
-    // -------------------------------------------------------------------------
-    function loadHistoryStore() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_HISTORY);
-        historyStore = raw ? JSON.parse(raw) : {};
-      } catch (e) {
-        historyStore = {};
-      }
-    }
-
-    function saveHistoryStore() {
-      try {
-        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyStore));
-      } catch (e) {
-        showToast('Não foi possível salvar no armazenamento local.', 'error');
-      }
-    }
-
-    // -------------------------------------------------------------------------
-    // REGRA DE TMR E CLASSIFICAÇÃO (IMAGEM 1)
-    // -------------------------------------------------------------------------
-    function classifyTMR(seconds) {
-      const s = Number(seconds) || 0;
-      if (s <= 14400) return { band: 'Ate 4h', type: 'Fluxo' };
-      if (s <= 43200) return { band: 'ate 12h', type: 'Fluxo' };
-      if (s <= 86400) return { band: 'de 12h a 24h', type: 'Fluxo' };
-      if (s <= 172800) return { band: '1 dia', type: 'Outlier' };
-      if (s <= 345600) return { band: '2 a 3 dias', type: 'Outlier' };
-      if (s <= 432000) return { band: '4 a 5 dias', type: 'Outlier' };
-      return { band: 'acima de 5', type: 'Outlier' };
-    }
-
-    // -------------------------------------------------------------------------
-    // PARSER CSV ROBUSTO (com suporte a aspas e segunda coluna "Status")
-    // -------------------------------------------------------------------------
-    function parseCSV(text) {
-      const rows = [];
-      let row = [];
-      let cell = '';
-      let inQuotes = false;
-
-      for (let i = 0; i < text.length; i++) {
-        const ch = text[i];
-        const next = text[i + 1];
-        if (ch === '"') {
-          if (inQuotes && next === '"') {
-            cell += '"';
-            i++;
-          } else {
-            inQuotes = !inQuotes;
-          }
-        } else if (ch === ',' && !inQuotes) {
-          row.push(cell.trim());
-          cell = '';
-        } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
-          if (ch === '\r' && next === '\n') i++;
-          row.push(cell.trim());
-          if (row.some(c => c !== '')) rows.push(row);
-          row = [];
-          cell = '';
+    function setStatusBdFilter(val) {
+      activeStatusBdFilter = val;
+      document.querySelectorAll('.status-bd-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-status-bd') === val;
+        if (isActive) {
+          btn.className = 'status-bd-btn px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer bg-blue-600 text-white shadow-sm';
         } else {
-          cell += ch;
+          btn.className = 'status-bd-btn px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
         }
-      }
-      if (cell !== '' || row.length > 0) {
-        row.push(cell.trim());
-        if (row.some(c => c !== '')) rows.push(row);
-      }
-
-      if (rows.length < 2) return [];
-
-      // Identifica índices pelo cabeçalho (lidando com coluna "Status" duplicada)
-      const headers = rows[0].map(h => h.trim().toLowerCase());
-      const findIdx = (name, occurrence = 1) => {
-        let count = 0;
-        for (let i = 0; i < headers.length; i++) {
-          if (headers[i] === name.toLowerCase()) {
-            count++;
-            if (count === occurrence) return i;
-          }
-        }
-        return -1;
-      };
-
-      const idxSeq = findIdx('seq');
-      const idxIndAnatel = findIdx('indicador prazo anatel');
-      const idxPrazoAnatel = findIdx('prazo anatel');
-      const idxStatus1 = findIdx('status', 1);
-      const idxTipoInc = findIdx('tipo incidência') !== -1 ? findIdx('tipo incidência') : findIdx('tipo incidencia');
-      const idxCliente = findIdx('cliente');
-      const idxLP = findIdx('número lp') !== -1 ? findIdx('número lp') : findIdx('numero lp');
-      const idxTecnico = findIdx('nome técnico') !== -1 ? findIdx('nome técnico') : findIdx('nome tecnico');
-      const idxProtocolo = findIdx('protocolo acionamento');
-      const idxGrupo = findIdx('grupo responsável') !== -1 ? findIdx('grupo responsável') : findIdx('grupo responsavel');
-      const idxTipoAbert = findIdx('tipo abert');
-      const idxProcedencia = findIdx('procedência') !== -1 ? findIdx('procedência') : findIdx('procedencia');
-      const idxSegmento = findIdx('segmento');
-      const idxMunicipio = findIdx('município') !== -1 ? findIdx('município') : findIdx('municipio');
-      const idxDataCriacao = findIdx('data criação') !== -1 ? findIdx('data criação') : findIdx('data criacao');
-      const idxDataReclamacao = findIdx('data reclamação') !== -1 ? findIdx('data reclamação') : findIdx('data reclamacao');
-      const idxTempoAtendSeg = findIdx('tempo_atendimento_segundos');
-      const idxTempoAtendFmt = findIdx('tempo_atendimento_hhmmss');
-      const idxTempoGestorSeg = findIdx('tempo_gestor_segundos');
-      const idxTempoGestorFmt = findIdx('tempo_gestor_hhmmss');
-      const idxRegionalSpi = findIdx('regional spi');
-      const idxObs = findIdx('observação') !== -1 ? findIdx('observação') : findIdx('observacao');
-      const idxStatusOp = findIdx('status', 2);
-
-      const records = [];
-      for (let r = 1; r < rows.length; r++) {
-        const cols = rows[r];
-        const seq = idxSeq >= 0 ? (cols[idxSeq] || '') : '';
-        if (!seq) continue;
-
-        const parseNum = (v) => {
-          const cleaned = String(v || '0').replace(/\./g, '').replace(',', '.').replace(/[^\d.-]/g, '');
-          const n = parseFloat(cleaned);
-          return isNaN(n) ? 0 : n;
-        };
-
-        records.push({
-          seq,
-          cliente: idxCliente >= 0 ? (cols[idxCliente] || '') : '',
-          numeroLp: idxLP >= 0 ? (cols[idxLP] || '') : '',
-          nomeTecnico: idxTecnico >= 0 ? (cols[idxTecnico] || '') : '',
-          municipio: idxMunicipio >= 0 ? (cols[idxMunicipio] || '') : '',
-          regionalSpi: idxRegionalSpi >= 0 ? (cols[idxRegionalSpi] || 'N/I') : 'N/I',
-          indicadorAnatel: idxIndAnatel >= 0 ? (cols[idxIndAnatel] || '') : '',
-          prazoAnatel: idxPrazoAnatel >= 0 ? (cols[idxPrazoAnatel] || '') : '',
-          status: idxStatus1 >= 0 ? (cols[idxStatus1] || '') : '',
-          tipoIncidencia: idxTipoInc >= 0 ? (cols[idxTipoInc] || '') : '',
-          grupoResponsavel: idxGrupo >= 0 ? (cols[idxGrupo] || '') : '',
-          tipoAbert: idxTipoAbert >= 0 ? (cols[idxTipoAbert] || '') : '',
-          procedencia: idxProcedencia >= 0 ? (cols[idxProcedencia] || '') : '',
-          segmento: idxSegmento >= 0 ? (cols[idxSegmento] || '') : '',
-          dataCriacao: (idxDataCriacao >= 0 ? cols[idxDataCriacao] : '') || (idxDataReclamacao >= 0 ? cols[idxDataReclamacao] : ''),
-          tempoAtendimentoSeg: idxTempoAtendSeg >= 0 ? parseNum(cols[idxTempoAtendSeg]) : 0,
-          tempoAtendimentoHHMMSS: idxTempoAtendFmt >= 0 ? (cols[idxTempoAtendFmt] || '00:00:00') : '00:00:00',
-          tempoGestorSeg: idxTempoGestorSeg >= 0 ? parseNum(cols[idxTempoGestorSeg]) : 0,
-          tempoGestorHHMMSS: idxTempoGestorFmt >= 0 ? (cols[idxTempoGestorFmt] || '00:00:00') : '00:00:00',
-          protocoloAcionamento: idxProtocolo >= 0 ? (cols[idxProtocolo] || '') : '',
-          observacaoSheet: idxObs >= 0 ? (cols[idxObs] || '') : '',
-          statusOpSheet: idxStatusOp >= 0 ? (cols[idxStatusOp] || '') : ''
-        });
-      }
-      return records;
-    }
-
-    // -------------------------------------------------------------------------
-    // CARREGAMENTO DE DADOS ONLINE + FALLBACK
-    // -------------------------------------------------------------------------
-    async function loadData(isManualRefresh) {
-      const icon = document.getElementById('iconRefresh');
-      if (icon) icon.classList.add('animate-spin');
-
-      const badge = document.getElementById('dataSourceBadge');
-      try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 7000);
-        const resp = await fetch(SHEET_CSV_URL, { cache: 'no-store', signal: controller.signal });
-        clearTimeout(timeoutId);
-
-        if (!resp.ok) throw new Error('HTTP ' + resp.status);
-        const csvText = await resp.text();
-        const parsed = parseCSV(csvText);
-        if (!parsed.length) throw new Error('CSV vazio');
-
-        rawRecords = parsed;
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25';
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span>Sheets Online (${rawRecords.length} reg.)`;
-        if (isManualRefresh) showToast(`Planilha sincronizada com sucesso (${rawRecords.length} registros).`, 'success');
-      } catch (err) {
-        rawRecords = FALLBACK_RECORDS.map(r => ({ ...r }));
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25';
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span>Dados de Demonstração (${rawRecords.length} reg.)`;
-        if (isManualRefresh) showToast('Sem acesso direto ao Sheets (CORS/rede). Exibindo dados de demonstração.', 'warning');
-      } finally {
-        if (icon) icon.classList.remove('animate-spin');
-        const now = new Date();
-        document.getElementById('lastReadInfo').textContent = `Última leitura: ${now.toLocaleTimeString('pt-BR')}`;
-        populateRegionalFilter();
-        applyFilters();
-      }
-    }
-
-    function populateRegionalFilter() {
-      const select = document.getElementById('filterRegional');
-      const current = select.value;
-      const regionals = [...new Set(rawRecords.map(r => r.regionalSpi).filter(Boolean))].sort();
-      select.innerHTML = '<option value="">Todas as Regionais</option>' +
-        regionals.map(reg => `<option value="${escapeHtml(reg)}">${escapeHtml(reg)}</option>`).join('');
-      if (regionals.includes(current)) select.value = current;
-    }
-
-    // -------------------------------------------------------------------------
-    // ENRIQUECIMENTO + FILTROS + ORDENAÇÃO
-    // -------------------------------------------------------------------------
-    function enrichRecords() {
-      const metric = document.getElementById('tmrMetricSelect').value;
-      enrichedRecords = rawRecords.map(r => {
-        const tmrSeconds = metric === 'atendimento' ? r.tempoAtendimentoSeg : r.tempoGestorSeg;
-        const tmrFormatted = metric === 'atendimento' ? r.tempoAtendimentoHHMMSS : r.tempoGestorHHMMSS;
-        const { band, type } = classifyTMR(tmrSeconds);
-
-        const hist = historyStore[r.seq] || [];
-        const latest = hist.length > 0 ? hist[hist.length - 1] : null;
-        const statusOp = latest ? latest.newStatus : (r.statusOpSheet || 'Em fila de atendimento');
-        const lastObs = latest ? latest.obs : (r.observacaoSheet || '');
-
-        return {
-          ...r,
-          tmrSeconds,
-          tmrFormatted,
-          tmrBand: band,
-          tmrType: type,
-          statusOp,
-          lastObs,
-          historyCount: hist.length
-        };
       });
+      applyFilters();
     }
 
     function applyFilters() {
       enrichRecords();
 
+      // Atualiza contadores rápidos do toggle Ativo/Parado sobre o total da base
+      const totalAtivosBase = enrichedRecords.filter(r => String(r.status || '').trim().toLowerCase() === 'ativo').length;
+      const totalParadosBase = enrichedRecords.filter(r => String(r.status || '').trim().toLowerCase() === 'parado').length;
+      const quickEl = document.getElementById('statusBdQuickCounts');
+      if (quickEl) quickEl.textContent = `(Ativos: ${totalAtivosBase} • Parados: ${totalParadosBase})`;
+
       const fRegional = document.getElementById('filterRegional').value;
       const fTmrType = document.getElementById('filterTmrType').value;
       const fTmrBand = document.getElementById('filterTmrBand').value;
       const fStatusOp = document.getElementById('filterStatusOp').value;
-      const fAnatel = document.getElementById('filterAnatel').value;
+      const fTipoAbert = document.getElementById('filterTipoAbert').value;
       const fSearch = document.getElementById('filterSearch').value.trim().toLowerCase();
 
       filteredRecords = enrichedRecords.filter(r => {
+        if (activeStatusBdFilter && String(r.status || '').trim().toLowerCase() !== activeStatusBdFilter.toLowerCase()) return false;
         if (fRegional && r.regionalSpi !== fRegional) return false;
         if (fTmrType && r.tmrType !== fTmrType) return false;
         if (fTmrBand && r.tmrBand !== fTmrBand) return false;
         if (fStatusOp && r.statusOp !== fStatusOp) return false;
 
-        if (fAnatel) {
-          const ind = r.indicadorAnatel.toLowerCase();
-          if (fAnatel === 'encerrado' && !ind.includes('encerrado')) return false;
-          if (fAnatel === 'critico' && !ind.includes('menos de 8')) return false;
-          if (fAnatel === 'contando' && !ind.includes('contando')) return false;
+        if (fTipoAbert) {
+          const ta = String(r.tipoAbert || '').trim().toLowerCase();
+          if (fTipoAbert === 'reincidente' && (!ta || ta === 'inicial')) return false;
+          if (fTipoAbert === 'inicial' && ta !== 'inicial') return false;
+          if (fTipoAbert === '7d' && !ta.includes('7 dia')) return false;
+          if (fTipoAbert === '30d' && !ta.includes('30 dia')) return false;
         }
 
         if (fSearch) {
-          const hay = `${r.seq} ${r.cliente} ${r.municipio} ${r.protocoloAcionamento} ${r.regionalSpi}`.toLowerCase();
+          const hay = `${r.seq} ${r.cliente} ${r.municipio} ${r.protocoloAcionamento} ${r.regionalSpi} ${r.tipoAbert} ${r.status}`.toLowerCase();
           if (!hay.includes(fSearch)) return false;
         }
         return true;
@@ -1037,7 +826,104 @@
       document.getElementById('filterTmrType').value = '';
       document.getElementById('filterTmrBand').value = '';
       document.getElementById('filterStatusOp').value = '';
-      document.getElementById('filterAnatel').value = '';
+      document.getElementById('filterTipoAbert').value = '';
+      document.getElementById('filterSearch').value = '';
+      setStatusBdFilter('');
+    }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
+      if (window.lucide) lucide.createIcons();
+      renderCharts(); // Atualiza cores de texto/grade dos gráficos
+    }
+
+    // -------------------------------------------------------------------------
+    // FILTRO RÁPIDO DE SITUAÇÃO (ATIVOS / PARADOS)
+    // -------------------------------------------------------------------------
+    function setSituacaoFilter(sit) {
+      currentSituacaoFilter = sit;
+      updateSituacaoButtons();
+      applyFilters();
+    }
+
+    function updateSituacaoButtons() {
+      const buttons = {
+        '': document.getElementById('btnSitTodos'),
+        'Ativo': document.getElementById('btnSitAtivo'),
+        'Parado': document.getElementById('btnSitParado')
+      };
+      const activeClass = 'sit-btn px-2 py-0.5 rounded-md text-[11px] font-semibold transition bg-[#2563eb] text-white cursor-pointer';
+      const inactiveClass = 'sit-btn px-2 py-0.5 rounded-md text-[11px] font-semibold transition text-slate-600 dark:text-slate-300 hover:text-blue-500 cursor-pointer';
+      Object.keys(buttons).forEach(k => {
+        if (buttons[k]) buttons[k].className = k === currentSituacaoFilter ? activeClass : inactiveClass;
+      });
+    }
+
+    function updateSituacaoCounters() {
+      const total = enrichedRecords.length;
+      const ativos = enrichedRecords.filter(r => String(r.status || '').toLowerCase() === 'ativo').length;
+      const parados = enrichedRecords.filter(r => String(r.status || '').toLowerCase() === 'parado').length;
+      document.getElementById('cntSitTodos').textContent = `(${total})`;
+      document.getElementById('cntSitAtivo').textContent = `(${ativos})`;
+      document.getElementById('cntSitParado').textContent = `(${parados})`;
+    }
+
+    function isReincidente(tipoAbert) {
+      const s = String(tipoAbert || '').toLowerCase();
+      return s.includes('repetida') || s.includes('reincid');
+    }
+
+    function applyFilters() {
+      enrichRecords();
+      updateSituacaoCounters();
+
+      const fRegional = document.getElementById('filterRegional').value;
+      const fTmrType = document.getElementById('filterTmrType').value;
+      const fTmrBand = document.getElementById('filterTmrBand').value;
+      const fTipoAbert = document.getElementById('filterTipoAbert').value;
+      const fStatusOp = document.getElementById('filterStatusOp').value;
+      const fSearch = document.getElementById('filterSearch').value.trim().toLowerCase();
+
+      filteredRecords = enrichedRecords.filter(r => {
+        if (currentSituacaoFilter && String(r.status || '').toLowerCase() !== currentSituacaoFilter.toLowerCase()) return false;
+        if (fRegional && r.regionalSpi !== fRegional) return false;
+        if (fTmrType && r.tmrType !== fTmrType) return false;
+        if (fTmrBand && r.tmrBand !== fTmrBand) return false;
+        if (fStatusOp && r.statusOp !== fStatusOp) return false;
+
+        if (fTipoAbert) {
+          const ta = String(r.tipoAbert || '').toLowerCase();
+          if (fTipoAbert === 'reincidente' && !isReincidente(ta)) return false;
+          if (fTipoAbert === '7' && !ta.includes('7')) return false;
+          if (fTipoAbert === '30' && !ta.includes('30')) return false;
+          if (fTipoAbert === 'inicial' && isReincidente(ta)) return false;
+        }
+
+        if (fSearch) {
+          const hay = `${r.seq} ${r.cliente} ${r.municipio} ${r.protocoloAcionamento} ${r.regionalSpi} ${r.tipoAbert}`.toLowerCase();
+          if (!hay.includes(fSearch)) return false;
+        }
+        return true;
+      });
+
+      sortRecords();
+      updateKPIs();
+      renderCharts();
+      renderRegionalSummary();
+      renderDetailTable();
+      document.getElementById('filteredCountPill').textContent = `${filteredRecords.length} reg. exibidos`;
+    }
+
+    function clearFilters() {
+      currentSituacaoFilter = '';
+      updateSituacaoButtons();
+      document.getElementById('filterRegional').value = '';
+      document.getElementById('filterTmrType').value = '';
+      document.getElementById('filterTmrBand').value = '';
+      document.getElementById('filterTipoAbert').value = '';
+      document.getElementById('filterStatusOp').value = '';
       document.getElementById('filterSearch').value = '';
       applyFilters();
     }
@@ -1064,7 +950,7 @@
       });
 
       // Atualiza indicadores visuais de ordenação
-      ['seq', 'cliente', 'regionalSpi', 'indicadorAnatel', 'tmrSeconds', 'tmrBand', 'statusOp'].forEach(k => {
+      ['seq', 'cliente', 'regionalSpi', 'status', 'tipoAbert', 'tmrSeconds', 'tmrBand', 'statusOp'].forEach(k => {
         const el = document.getElementById('sort-' + k);
         if (el) el.textContent = k === key ? (dir === 'asc' ? '↑' : '↓') : '';
       });
@@ -1080,9 +966,9 @@
       const fluxo = filteredRecords.filter(r => r.tmrType === 'Fluxo').length;
       const outlier = filteredRecords.filter(r => r.tmrType === 'Outlier').length;
 
-      const anatelEnc = filteredRecords.filter(r => r.indicadorAnatel.toLowerCase().includes('encerrado')).length;
-      const anatelCrit = filteredRecords.filter(r => r.indicadorAnatel.toLowerCase().includes('menos de 8')).length;
-      const anatelTotal = anatelEnc + anatelCrit;
+      const reinc7 = filteredRecords.filter(r => String(r.tipoAbert || '').toLowerCase().includes('7')).length;
+      const reinc30 = filteredRecords.filter(r => String(r.tipoAbert || '').toLowerCase().includes('30')).length;
+      const reincTotal = filteredRecords.filter(r => isReincidente(r.tipoAbert)).length;
 
       const resolvidos = filteredRecords.filter(r => r.statusOp === 'Resolvido').length;
       const emAtendimento = filteredRecords.filter(r => r.statusOp === 'Em atendimento').length;
@@ -1099,9 +985,9 @@
       document.getElementById('kpiOutlier').textContent = outlier.toLocaleString('pt-BR');
       document.getElementById('kpiOutlierPct').textContent = pct(outlier);
 
-      document.getElementById('kpiAnatel').textContent = anatelTotal.toLocaleString('pt-BR');
-      document.getElementById('kpiAnatelPct').textContent = pct(anatelTotal);
-      document.getElementById('kpiAnatelSub').textContent = `${anatelEnc} encerrados • ${anatelCrit} < 8h`;
+      document.getElementById('kpiReinc').textContent = reincTotal.toLocaleString('pt-BR');
+      document.getElementById('kpiReincPct').textContent = pct(reincTotal);
+      document.getElementById('kpiReincSub').textContent = `${reinc7} (7d) • ${reinc30} (30d)`;
 
       document.getElementById('kpiAtend').textContent = (resolvidos + emAtendimento).toLocaleString('pt-BR');
       document.getElementById('kpiAtendPct').textContent = pct(resolvidos + emAtendimento);
@@ -1145,18 +1031,18 @@
             ctx.textBaseline = 'bottom';
             ctx.fillText(String(val), bar.x, bar.y - 4);
 
-            // Porcentagem (%) na base da barra
+            // Porcentagem (%) na base da barra ou acima em barras muito baixas
             if (val > 0) {
               const barHeight = Math.abs(y.bottom - bar.y);
-              ctx.font = 'bold 9.5px Inter, sans-serif';
+              ctx.font = 'bold 9px Inter, sans-serif';
               if (barHeight >= 18) {
                 ctx.fillStyle = '#ffffff';
                 ctx.textBaseline = 'bottom';
-                ctx.fillText(pct, bar.x, y.bottom - 3);
+                ctx.fillText(pct, bar.x, y.bottom - 2);
               } else {
                 ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
                 ctx.textBaseline = 'bottom';
-                ctx.fillText(pct, bar.x, bar.y - 16);
+                ctx.fillText(pct, bar.x, bar.y - 15);
               }
             }
           });
@@ -1172,14 +1058,14 @@
             label: 'Quantidade',
             data: TMR_BAND_ORDER.map(b => bandCounts[b]),
             backgroundColor: bandColors,
-            borderRadius: 6,
-            maxBarThickness: 34
+            borderRadius: 5,
+            maxBarThickness: 32
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { top: 24, bottom: 2 } },
+          layout: { padding: { top: 18, bottom: 0 } },
           plugins: {
             legend: { display: false },
             tooltip: {
@@ -1190,13 +1076,13 @@
           },
           scales: {
             x: {
-              ticks: { color: textColor, font: { size: 10, weight: '600' }, maxRotation: 40, minRotation: 30 },
+              ticks: { color: textColor, font: { size: 9.5, weight: '600' }, maxRotation: 35, minRotation: 25 },
               grid: { display: false }
             },
             y: {
               beginAtZero: true,
-              suggestedMax: Math.max(...TMR_BAND_ORDER.map(b => bandCounts[b]), 1) * 1.18,
-              ticks: { color: textColor, precision: 0, font: { size: 10 } },
+              suggestedMax: Math.max(...TMR_BAND_ORDER.map(b => bandCounts[b]), 1) * 1.2,
+              ticks: { color: textColor, precision: 0, font: { size: 9.5 } },
               grid: { color: gridColor }
             }
           }
@@ -1335,16 +1221,18 @@
 
       filteredRecords.forEach(r => {
         const k = r.regionalSpi || 'N/I';
-        if (!map[k]) map[k] = { total: 0, fluxo: 0, outlier: 0, encerrado: 0 };
+        if (!map[k]) map[k] = { total: 0, ativos: 0, parados: 0, fluxo: 0, outlier: 0, reinc: 0 };
         map[k].total++;
+        if (String(r.status || '').toLowerCase() === 'ativo') map[k].ativos++;
+        if (String(r.status || '').toLowerCase() === 'parado') map[k].parados++;
         if (r.tmrType === 'Fluxo') map[k].fluxo++;
         else map[k].outlier++;
-        if (r.indicadorAnatel.toLowerCase().includes('encerrado')) map[k].encerrado++;
+        if (isReincidente(r.tipoAbert)) map[k].reinc++;
       });
 
       const keys = Object.keys(map).sort((a, b) => map[b].total - map[a].total);
       if (!keys.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-slate-400">Sem dados para exibir.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-3 text-center text-slate-400">Sem dados para exibir.</td></tr>`;
         return;
       }
 
@@ -1353,12 +1241,14 @@
         const part = ((d.total / total) * 100).toFixed(1).replace('.', ',');
         return `
           <tr class="hover:bg-slate-50 dark:hover:bg-[#1f2937]/40 transition">
-            <td class="py-2.5 px-3 font-bold text-slate-900 dark:text-white">${escapeHtml(k)}</td>
-            <td class="py-2.5 px-3 text-right font-semibold">${d.total}</td>
-            <td class="py-2.5 px-3 text-right text-slate-500 dark:text-slate-400">${part}%</td>
-            <td class="py-2.5 px-3 text-right font-semibold text-emerald-600 dark:text-emerald-400">${d.fluxo}</td>
-            <td class="py-2.5 px-3 text-right font-semibold text-amber-600 dark:text-amber-400">${d.outlier}</td>
-            <td class="py-2.5 px-3 text-right font-semibold text-red-600 dark:text-red-400">${d.encerrado}</td>
+            <td class="py-1.5 px-2.5 font-bold text-slate-900 dark:text-white">${escapeHtml(k)}</td>
+            <td class="py-1.5 px-2.5 text-right font-semibold">${d.total}</td>
+            <td class="py-1.5 px-2.5 text-right text-slate-500 dark:text-slate-400">${part}%</td>
+            <td class="py-1.5 px-2.5 text-right font-semibold text-emerald-600 dark:text-emerald-400">${d.ativos}</td>
+            <td class="py-1.5 px-2.5 text-right font-semibold text-slate-500 dark:text-slate-300">${d.parados}</td>
+            <td class="py-1.5 px-2.5 text-right font-semibold text-emerald-600 dark:text-emerald-400">${d.fluxo}</td>
+            <td class="py-1.5 px-2.5 text-right font-semibold text-amber-600 dark:text-amber-400">${d.outlier}</td>
+            <td class="py-1.5 px-2.5 text-right font-semibold text-purple-600 dark:text-purple-400">${d.reinc}</td>
           </tr>
         `;
       }).join('');
@@ -1380,36 +1270,44 @@
       emptyState.classList.add('hidden');
 
       tbody.innerHTML = filteredRecords.map(r => {
-        const anatelBadge = getAnatelBadge(r.indicadorAnatel, r.prazoAnatel);
+        const sitBadge = String(r.status || '').toLowerCase() === 'parado'
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25">Parado</span>`
+          : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">${escapeHtml(r.status || 'Ativo')}</span>`;
+
+        const reincBadge = isReincidente(r.tipoAbert)
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/25">${escapeHtml(r.tipoAbert)}</span>`
+          : `<span class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(r.tipoAbert || 'Inicial')}</span>`;
+
         const tmrBadge = r.tmrType === 'Fluxo'
-          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">${escapeHtml(r.tmrBand)} • Fluxo</span>`
-          : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25">${escapeHtml(r.tmrBand)} • Outlier</span>`;
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">${escapeHtml(r.tmrBand)} • Fluxo</span>`
+          : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25">${escapeHtml(r.tmrBand)} • Outlier</span>`;
         const statusBadge = getStatusBadge(r.statusOp);
 
         const obsText = r.lastObs
-          ? `<span class="text-slate-700 dark:text-slate-200 line-clamp-2" title="${escapeHtml(r.lastObs)}">${escapeHtml(r.lastObs)}</span>`
+          ? `<span class="text-slate-700 dark:text-slate-200 line-clamp-1" title="${escapeHtml(r.lastObs)}">${escapeHtml(r.lastObs)}</span>`
           : `<span class="text-slate-400 italic">Sem observação</span>`;
 
         const histPill = r.historyCount > 0
-          ? `<span class="ml-1 inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400">${r.historyCount}</span>`
+          ? `<span class="ml-1 inline-flex items-center justify-center px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400">${r.historyCount}</span>`
           : '';
 
         return `
           <tr class="hover:bg-slate-50 dark:hover:bg-[#1f2937]/40 transition">
-            <td class="py-3 px-4 font-mono font-bold text-blue-600 dark:text-blue-400 whitespace-nowrap">${escapeHtml(r.seq)}</td>
-            <td class="py-3 px-4">
+            <td class="py-2 px-3 font-mono font-bold text-blue-600 dark:text-blue-400 whitespace-nowrap">${escapeHtml(r.seq)}</td>
+            <td class="py-2 px-3">
               <div class="font-semibold text-slate-900 dark:text-white leading-tight">${escapeHtml(r.cliente)}</div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(r.municipio)} • ${escapeHtml(r.segmento)}</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400">${escapeHtml(r.municipio)} • ${escapeHtml(r.segmento)}</div>
             </td>
-            <td class="py-3 px-4 font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap">${escapeHtml(r.regionalSpi)}</td>
-            <td class="py-3 px-4 whitespace-nowrap">${anatelBadge}</td>
-            <td class="py-3 px-4 font-mono font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap">${escapeHtml(r.tmrFormatted)}</td>
-            <td class="py-3 px-4 whitespace-nowrap">${tmrBadge}</td>
-            <td class="py-3 px-4 whitespace-nowrap">${statusBadge}</td>
-            <td class="py-3 px-4 text-xs max-w-[260px]">${obsText}</td>
-            <td class="py-3 px-4 text-center whitespace-nowrap">
-              <button onclick="openManageModal('${escapeHtml(r.seq)}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600/10 hover:bg-blue-600 text-blue-600 dark:text-blue-400 hover:text-white border border-blue-500/25 transition cursor-pointer">
-                <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+            <td class="py-2 px-3 font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap">${escapeHtml(r.regionalSpi)}</td>
+            <td class="py-2 px-3 whitespace-nowrap">${sitBadge}</td>
+            <td class="py-2 px-3 whitespace-nowrap">${reincBadge}</td>
+            <td class="py-2 px-3 font-mono font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap">${escapeHtml(r.tmrFormatted)}</td>
+            <td class="py-2 px-3 whitespace-nowrap">${tmrBadge}</td>
+            <td class="py-2 px-3 whitespace-nowrap">${statusBadge}</td>
+            <td class="py-2 px-3 text-[11px] max-w-[220px]">${obsText}</td>
+            <td class="py-2 px-3 text-center whitespace-nowrap">
+              <button onclick="openManageModal('${escapeHtml(r.seq)}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-blue-600/10 hover:bg-blue-600 text-blue-600 dark:text-blue-400 hover:text-white border border-blue-500/25 transition cursor-pointer">
+                <i data-lucide="settings-2" class="w-3 h-3"></i>
                 Gerenciar${histPill}
               </button>
             </td>
