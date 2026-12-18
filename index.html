@@ -36,6 +36,73 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .toast-animate { animation: fadeSlide 0.2s ease-out; }
+
+    /* TEMA CLARO (com topo escuro igual à referência) */
+    body.light-theme {
+      background-color: #f1f5f9 !important;
+      color: #0f172a !important;
+    }
+    body.light-theme header {
+      background-color: #0b1220 !important;
+      border-color: #1e293b !important;
+      color: #f8fafc !important;
+    }
+    body.light-theme header h1,
+    body.light-theme header .text-white {
+      color: #ffffff !important;
+    }
+    body.light-theme header .text-slate-400 {
+      color: #94a3b8 !important;
+    }
+    body.light-theme section,
+    body.light-theme .bg-\[\#111827\] {
+      background-color: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    body.light-theme h2,
+    body.light-theme thead,
+    body.light-theme .text-white {
+      color: #0f172a !important;
+    }
+    body.light-theme select,
+    body.light-theme input,
+    body.light-theme textarea {
+      background-color: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    body.light-theme .text-slate-100,
+    body.light-theme .text-slate-200 {
+      color: #0f172a !important;
+    }
+    body.light-theme .text-slate-300,
+    body.light-theme .text-slate-400 {
+      color: #475569 !important;
+    }
+    body.light-theme table tbody tr:hover {
+      background-color: #f1f5f9 !important;
+    }
+    body.light-theme .divide-slate-800\/70 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #e2e8f0 !important;
+    }
+    body.light-theme thead {
+      background-color: #ffffff !important;
+      border-color: #cbd5e1 !important;
+    }
+    body.light-theme #filteredCountBadge {
+      background-color: #e2e8f0 !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    body.light-theme #manageModal .bg-\[\#111827\] {
+      background-color: #ffffff !important;
+      border-color: #cbd5e1 !important;
+    }
+    body.light-theme #manageModal .bg-slate-900\/70 {
+      background-color: #f8fafc !important;
+      border-color: #e2e8f0 !important;
+    }
   </style>
 </head>
 <body class="bg-[#090e1a] text-slate-100 min-h-screen transition-colors duration-200" id="bodyRoot">
@@ -43,14 +110,14 @@
   <!-- CONTAINER PRINCIPAL COMPACTO -->
   <div class="max-w-[1680px] mx-auto px-2.5 py-2 space-y-2">
 
-    <!-- CABEÇALHO -->
-    <header class="bg-[#111827] border border-slate-800 rounded-xl px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+    <!-- CABEÇALHO (sempre escuro, estilo da referência) -->
+    <header class="bg-[#0b1220] border border-slate-800 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 shadow-sm">
       <div class="flex items-center gap-2.5">
         <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-emerald-400 flex items-center justify-center shadow">
           <i data-lucide="bar-chart-3" class="w-4 h-4 text-slate-950"></i>
         </div>
         <div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-none">Operação B2B O&amp;M</h1>
             <span id="dataSourceBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
               <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
@@ -61,12 +128,12 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5">
-        <button id="btnRefresh" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition cursor-pointer">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button id="btnRefresh" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-          Atualizar
+          Sincronizar
         </button>
-        <button id="btnExportCSV" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer">
+        <button id="btnExportCSV" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition cursor-pointer">
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
           Exportar CSV
         </button>
@@ -404,6 +471,7 @@
     // -------------------------------------------------------------------------
     const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQSucYYFTqfkMBWu1XiihKapYPGWGC7rSvKBer7U-hzo6PEQdUZV9FmzymtiejZQw8S4VYbIinyfYu7/pub?gid=1951901781&single=true&output=csv';
     const STORAGE_KEY = 'portal_b2b_om_history_v1';
+    const THEME_KEY = 'portal_b2b_theme_v1';
 
     const STATUS_OP_LIST = [
       'Em fila de atendimento',
@@ -435,7 +503,6 @@
       'acima de 5'
     ];
 
-    // Fallback com os 17 registros reais caso o navegador bloqueie CORS
     const FALLBACK_RECORDS = [
       { seq: '7087032', cliente: 'OMICRON ENERGY SOLUTIONS DO B', numeroLp: '116093231269995', municipio: 'SOROCABA', regionalSpi: 'CN-15', statusBd: 'Ativo', tipoAbert: 'Repetida 7 Dias', indicadorAnatel: 'Prazo Anatel encerrado.', prazoAnatel: '00:00:00', tempoAtendSeg: 29974, tempoAtendHHMMSS: '8:19:34', tempoGestorSeg: 1900080, tempoGestorHHMMSS: '527:48:00', dataCriacao: '26/11/26 15:33', statusOpSheet: '', obsSheet: '' },
       { seq: '7119854', cliente: 'COMPANHIA DE SANEAMENTO BASIC', numeroLp: '110353558110396', municipio: 'APIAI', regionalSpi: 'CN-15', statusBd: 'Ativo', tipoAbert: 'Repetida 7 Dias', indicadorAnatel: 'Prazo Anatel encerrado.', prazoAnatel: '00:00:00', tempoAtendSeg: 29974, tempoAtendHHMMSS: '8:19:34', tempoGestorSeg: 639600, tempoGestorHHMMSS: '177:40:00', dataCriacao: '10/12/26 10:25', statusOpSheet: '', obsSheet: '' },
@@ -549,8 +616,7 @@
     function parseSheetRows(csvText) {
       const matrix = parseCSV(csvText);
       if (matrix.length < 2) return [];
-      const rawHeaders = matrix[0];
-      const normHeaders = rawHeaders.map(normalizeHeader);
+      const normHeaders = matrix[0].map(normalizeHeader);
 
       const idxOf = (name) => normHeaders.indexOf(name);
       const lastIdxOf = (name) => normHeaders.lastIndexOf(name);
@@ -745,6 +811,7 @@
     const tmrLabelsPlugin = {
       id: 'tmrLabelsPlugin',
       afterDatasetsDraw(chart) {
+        const isLight = document.body.classList.contains('light-theme');
         const { ctx, data } = chart;
         const dataset = data.datasets[0];
         const meta = chart.getDatasetMeta(0);
@@ -755,18 +822,16 @@
         meta.data.forEach((bar, i) => {
           const val = dataset.data[i];
           const pct = Math.round((val / total) * 100) + '%';
-          // Quantidade no topo (extremidade externa)
-          ctx.fillStyle = '#f8fafc';
+          ctx.fillStyle = isLight ? '#0f172a' : '#f8fafc';
           ctx.font = 'bold 10px sans-serif';
           ctx.fillText(String(val), bar.x, bar.y - 5);
-          // % na base
           const barHeight = bar.base - bar.y;
           if (barHeight >= 18) {
             ctx.fillStyle = '#090e1a';
             ctx.font = 'bold 9px sans-serif';
             ctx.fillText(pct, bar.x, bar.base - 5);
           } else if (val > 0) {
-            ctx.fillStyle = '#94a3b8';
+            ctx.fillStyle = isLight ? '#475569' : '#94a3b8';
             ctx.font = 'bold 8px sans-serif';
             ctx.fillText(pct, bar.x, bar.y - 15);
           }
@@ -778,11 +843,12 @@
     const stackedTotalsPlugin = {
       id: 'stackedTotalsPlugin',
       afterDatasetsDraw(chart) {
+        const isLight = document.body.classList.contains('light-theme');
         const { ctx, data } = chart;
         const len = data.labels.length;
         ctx.save();
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#f8fafc';
+        ctx.fillStyle = isLight ? '#0f172a' : '#f8fafc';
         ctx.font = 'bold 10px sans-serif';
         for (let i = 0; i < len; i++) {
           const meta0 = chart.getDatasetMeta(0).data[i];
@@ -797,6 +863,11 @@
     };
 
     function renderCharts() {
+      const isLight = document.body.classList.contains('light-theme');
+      const tickColor = isLight ? '#334155' : '#94a3b8';
+      const gridColor = isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(148, 163, 184, 0.1)';
+      const legendColor = isLight ? '#1e293b' : '#cbd5e1';
+      const doughnutBorder = isLight ? '#ffffff' : '#111827';
       const total = filteredRecords.length;
 
       // 1. TMR (Faixas)
@@ -820,8 +891,8 @@
           layout: { padding: { top: 22 } },
           plugins: { legend: { display: false } },
           scales: {
-            x: { ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { display: false } },
-            y: { beginAtZero: true, ticks: { color: '#64748b', font: { size: 9 } }, grid: { color: 'rgba(148,163,184,0.1)' } }
+            x: { ticks: { color: tickColor, font: { size: 9 } }, grid: { display: false } },
+            y: { beginAtZero: true, ticks: { color: tickColor, font: { size: 9 } }, grid: { color: gridColor } }
           }
         },
         plugins: [tmrLabelsPlugin]
@@ -851,8 +922,8 @@
           layout: { padding: { top: 18 } },
           plugins: { legend: { display: false } },
           scales: {
-            x: { stacked: true, ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { display: false } },
-            y: { stacked: true, beginAtZero: true, ticks: { color: '#64748b', font: { size: 9 } }, grid: { color: 'rgba(148,163,184,0.1)' } }
+            x: { stacked: true, ticks: { color: tickColor, font: { size: 9 } }, grid: { display: false } },
+            y: { stacked: true, beginAtZero: true, ticks: { color: tickColor, font: { size: 9 } }, grid: { color: gridColor } }
           }
         },
         plugins: [stackedTotalsPlugin]
@@ -870,9 +941,9 @@
           labels: activePairs.length ? activePairs.map(p => `${p.label} (${fmtPct(p.val, total)})`) : ['Sem dados'],
           datasets: [{
             data: activePairs.length ? activePairs.map(p => p.val) : [1],
-            backgroundColor: activePairs.length ? activePairs.map(p => p.color) : ['#334155'],
+            backgroundColor: activePairs.length ? activePairs.map(p => p.color) : ['#64748b'],
             borderWidth: 1,
-            borderColor: '#111827'
+            borderColor: doughnutBorder
           }]
         },
         options: {
@@ -882,7 +953,7 @@
           plugins: {
             legend: {
               position: 'bottom',
-              labels: { color: '#cbd5e1', font: { size: 9 }, boxWidth: 8, padding: 6 }
+              labels: { color: legendColor, font: { size: 9 }, boxWidth: 8, padding: 6 }
             }
           }
         }
@@ -946,21 +1017,21 @@
         const isReinc = r.tipoAbert.toLowerCase().includes('repetida');
         return `
           <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-1.5 px-2 font-mono font-semibold text-blue-300 whitespace-nowrap">${escapeHtml(r.seq)}</td>
+            <td class="py-1.5 px-2 font-mono font-semibold text-blue-400 whitespace-nowrap">${escapeHtml(r.seq)}</td>
             <td class="py-1.5 px-2">
               <div class="font-medium text-slate-100 truncate max-w-[230px]" title="${escapeHtml(r.cliente)}">${escapeHtml(r.cliente)}</div>
               <div class="text-[9px] text-slate-400">${escapeHtml(r.municipio)}</div>
             </td>
             <td class="py-1.5 px-2 whitespace-nowrap font-semibold text-slate-200">${escapeHtml(r.regionalSpi)}</td>
             <td class="py-1.5 px-2 whitespace-nowrap">
-              <span class="px-1.5 py-0.5 rounded text-[9px] font-semibold ${isParado ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'}">${escapeHtml(r.statusBd)}</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-semibold ${isParado ? 'bg-amber-500/20 text-amber-500 border border-amber-500/30' : 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'}">${escapeHtml(r.statusBd)}</span>
             </td>
             <td class="py-1.5 px-2 whitespace-nowrap">
-              <span class="${isReinc ? 'text-violet-300 font-semibold' : 'text-slate-400'}">${escapeHtml(r.tipoAbert)}</span>
+              <span class="${isReinc ? 'text-violet-500 font-semibold' : 'text-slate-400'}">${escapeHtml(r.tipoAbert)}</span>
             </td>
             <td class="py-1.5 px-2 font-mono whitespace-nowrap text-slate-200">${escapeHtml(r.tmrFormatted)}</td>
             <td class="py-1.5 px-2 whitespace-nowrap">
-              <span class="px-1.5 py-0.5 rounded text-[9px] font-semibold ${isOutlier ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/15 text-emerald-300'}">${escapeHtml(r.tmrBand)}</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-semibold ${isOutlier ? 'bg-amber-500/20 text-amber-500' : 'bg-emerald-500/15 text-emerald-500'}">${escapeHtml(r.tmrBand)}</span>
             </td>
             <td class="py-1.5 px-2 whitespace-nowrap">
               <span class="inline-flex items-center gap-1 text-[10px] font-medium text-slate-200">
@@ -970,7 +1041,7 @@
             </td>
             <td class="py-1.5 px-2 max-w-[180px] truncate text-slate-400" title="${escapeHtml(r.lastObs)}">${escapeHtml(r.lastObs || '—')}</td>
             <td class="py-1.5 px-2 text-center whitespace-nowrap">
-              <button onclick="openManageModal('${escapeHtml(r.seq)}')" class="px-2 py-1 rounded bg-blue-600/20 hover:bg-blue-600 border border-blue-500/40 text-blue-300 hover:text-white text-[10px] font-semibold transition cursor-pointer">
+              <button onclick="openManageModal('${escapeHtml(r.seq)}')" class="px-2 py-1 rounded bg-blue-600/20 hover:bg-blue-600 border border-blue-500/40 text-blue-400 hover:text-white text-[10px] font-semibold transition cursor-pointer">
                 Gerenciar ${r.historyCount ? `(${r.historyCount})` : ''}
               </button>
             </td>
@@ -1014,7 +1085,7 @@
       list.innerHTML = items.map(it => `
         <div class="bg-slate-900/70 border border-slate-800 rounded-lg p-2 text-[11px]">
           <div class="flex items-center justify-between mb-0.5">
-            <span class="font-semibold text-blue-300">${escapeHtml(it.status)}</span>
+            <span class="font-semibold text-blue-400">${escapeHtml(it.status)}</span>
             <span class="text-[9px] text-slate-500">${escapeHtml(it.at)}</span>
           </div>
           <p class="text-slate-300 whitespace-pre-wrap">${escapeHtml(it.obs || 'Status atualizado sem observação.')}</p>
@@ -1101,10 +1172,31 @@
     }
 
     // -------------------------------------------------------------------------
+    // TEMA CLARO / ESCURO
+    // -------------------------------------------------------------------------
+    function applyTheme(theme) {
+      const btnTheme = document.getElementById('btnTheme');
+      const isLight = theme === 'light';
+      document.body.classList.toggle('light-theme', isLight);
+      localStorage.setItem(THEME_KEY, isLight ? 'light' : 'dark');
+      btnTheme.innerHTML = isLight
+        ? '<i data-lucide="moon" class="w-3.5 h-3.5"></i>'
+        : '<i data-lucide="sun" class="w-3.5 h-3.5"></i>';
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------------------
     // EVENTOS & INICIALIZAÇÃO
     // -------------------------------------------------------------------------
     document.addEventListener('DOMContentLoaded', () => {
-      if (typeof lucide !== 'undefined') lucide.createIcons();
+      const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+      applyTheme(savedTheme);
+
+      document.getElementById('btnTheme').addEventListener('click', () => {
+        const next = document.body.classList.contains('light-theme') ? 'dark' : 'light';
+        applyTheme(next);
+        renderCharts();
+      });
 
       document.getElementById('btnRefresh').addEventListener('click', loadData);
       document.getElementById('btnExportCSV').addEventListener('click', exportFilteredCSV);
