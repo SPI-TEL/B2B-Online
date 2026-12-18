@@ -37,6 +37,13 @@
     }
     .toast-animate { animation: fadeSlide 0.2s ease-out; }
 
+    /* CABEÇALHO FIXO AO ROLAR */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
     /* TEMA CLARO (com topo escuro igual à referência) */
     body.light-theme {
       background-color: #f1f5f9 !important;
@@ -103,6 +110,39 @@
       background-color: #f8fafc !important;
       border-color: #e2e8f0 !important;
     }
+
+    /* TEMA CLARO: CORES MAIS ESCURAS PARA VERDE, AZUL, AMARELO E VIOLETA */
+    body.light-theme .text-blue-400 { color: #1d4ed8 !important; }
+    body.light-theme .text-sky-400 { color: #0369a1 !important; }
+    body.light-theme .text-emerald-400,
+    body.light-theme .text-emerald-500 { color: #047857 !important; }
+    body.light-theme .text-amber-400,
+    body.light-theme .text-amber-300,
+    body.light-theme .text-amber-500 { color: #b45309 !important; }
+    body.light-theme .text-violet-400,
+    body.light-theme .text-violet-500 { color: #6d28d9 !important; }
+
+    /* TEMA CLARO: BOTÕES TODOS / ATIVOS / PARADOS E LIMPAR EM TOM AZUL */
+    body.light-theme .situacao-btn {
+      color: #1e3a8a !important;
+      background-color: transparent !important;
+    }
+    body.light-theme .situacao-btn.bg-blue-600 {
+      background-color: #1d4ed8 !important;
+      color: #ffffff !important;
+    }
+    body.light-theme .inline-flex.bg-slate-900 {
+      background-color: #e0ecff !important;
+      border-color: #93c5fd !important;
+    }
+    body.light-theme #btnClearFilters {
+      background-color: #dbeafe !important;
+      border-color: #93c5fd !important;
+      color: #1e3a8a !important;
+    }
+    body.light-theme #btnClearFilters:hover {
+      background-color: #bfdbfe !important;
+    }
   </style>
 </head>
 <body class="bg-[#090e1a] text-slate-100 min-h-screen transition-colors duration-200" id="bodyRoot">
@@ -110,8 +150,8 @@
   <!-- CONTAINER PRINCIPAL COMPACTO -->
   <div class="max-w-[1680px] mx-auto px-2.5 py-2 space-y-2">
 
-    <!-- CABEÇALHO (sempre escuro, estilo da referência) -->
-    <header class="bg-[#0b1220] border border-slate-800 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+    <!-- CABEÇALHO (fixo no topo e sempre escuro) -->
+    <header class="bg-[#0b1220] border border-slate-800 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 shadow-md">
       <div class="flex items-center gap-2.5">
         <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-emerald-400 flex items-center justify-center shadow">
           <i data-lucide="bar-chart-3" class="w-4 h-4 text-slate-950"></i>
@@ -298,8 +338,8 @@
             <p class="text-[10px] text-slate-400">Qtd no topo • % na base</p>
           </div>
           <div class="flex items-center gap-2 text-[9px] text-slate-300">
-            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-emerald-400"></span>Fluxo</span>
-            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-amber-400"></span>Outlier</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-emerald-600"></span>Fluxo</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-amber-600"></span>Outlier</span>
           </div>
         </div>
         <div class="relative h-[220px] w-full">
@@ -315,8 +355,8 @@
             <p class="text-[10px] text-slate-400">Composição empilhada: Fluxo × Outlier</p>
           </div>
           <div class="flex items-center gap-2 text-[9px] text-slate-300">
-            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-blue-500"></span>Fluxo</span>
-            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-amber-400"></span>Outlier</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-blue-700"></span>Fluxo</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-amber-600"></span>Outlier</span>
           </div>
         </div>
         <div class="relative h-[220px] w-full">
@@ -485,12 +525,12 @@
 
     const STATUS_COLORS = {
       'Em fila de atendimento': '#64748b',
-      'Acesso': '#38bdf8',
-      'Processo de acionamento': '#a78bfa',
-      'Deslocamento técnico': '#fbbf24',
-      'Em atendimento': '#3b82f6',
-      'Em validação': '#f97316',
-      'Resolvido': '#10b981'
+      'Acesso': '#0284c7',
+      'Processo de acionamento': '#7c3aed',
+      'Deslocamento técnico': '#d97706',
+      'Em atendimento': '#1d4ed8',
+      'Em validação': '#ea580c',
+      'Resolvido': '#059669'
     };
 
     const TMR_BANDS_ORDER = [
@@ -827,11 +867,11 @@
           ctx.fillText(String(val), bar.x, bar.y - 5);
           const barHeight = bar.base - bar.y;
           if (barHeight >= 18) {
-            ctx.fillStyle = '#090e1a';
+            ctx.fillStyle = isLight ? '#ffffff' : '#090e1a';
             ctx.font = 'bold 9px sans-serif';
             ctx.fillText(pct, bar.x, bar.base - 5);
           } else if (val > 0) {
-            ctx.fillStyle = isLight ? '#475569' : '#94a3b8';
+            ctx.fillStyle = isLight ? '#334155' : '#94a3b8';
             ctx.font = 'bold 8px sans-serif';
             ctx.fillText(pct, bar.x, bar.y - 15);
           }
@@ -864,15 +904,18 @@
 
     function renderCharts() {
       const isLight = document.body.classList.contains('light-theme');
-      const tickColor = isLight ? '#334155' : '#94a3b8';
+      const tickColor = isLight ? '#1e293b' : '#94a3b8';
       const gridColor = isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(148, 163, 184, 0.1)';
-      const legendColor = isLight ? '#1e293b' : '#cbd5e1';
+      const legendColor = isLight ? '#0f172a' : '#cbd5e1';
       const doughnutBorder = isLight ? '#ffffff' : '#111827';
+      const fluxoGreen = isLight ? '#047857' : '#10b981';
+      const fluxoBlue = isLight ? '#1d4ed8' : '#2563eb';
+      const outlierAmber = isLight ? '#b45309' : '#f59e0b';
       const total = filteredRecords.length;
 
       // 1. TMR (Faixas)
       const tmrCounts = TMR_BANDS_ORDER.map(b => filteredRecords.filter(r => r.tmrBand === b).length);
-      const tmrColors = TMR_BANDS_ORDER.map((_, idx) => idx <= 2 ? '#10b981' : '#f59e0b');
+      const tmrColors = TMR_BANDS_ORDER.map((_, idx) => idx <= 2 ? fluxoGreen : outlierAmber);
       if (charts.tmr) charts.tmr.destroy();
       charts.tmr = new Chart(document.getElementById('chartTmr'), {
         type: 'bar',
@@ -891,7 +934,7 @@
           layout: { padding: { top: 22 } },
           plugins: { legend: { display: false } },
           scales: {
-            x: { ticks: { color: tickColor, font: { size: 9 } }, grid: { display: false } },
+            x: { ticks: { color: tickColor, font: { size: 9, weight: 'bold' } }, grid: { display: false } },
             y: { beginAtZero: true, ticks: { color: tickColor, font: { size: 9 } }, grid: { color: gridColor } }
           }
         },
@@ -912,8 +955,8 @@
         data: {
           labels: regLabels,
           datasets: [
-            { label: 'Fluxo', data: regLabels.map(l => regMap[l].fluxo), backgroundColor: '#2563eb', borderRadius: 3 },
-            { label: 'Outlier', data: regLabels.map(l => regMap[l].outlier), backgroundColor: '#f59e0b', borderRadius: 3 }
+            { label: 'Fluxo', data: regLabels.map(l => regMap[l].fluxo), backgroundColor: fluxoBlue, borderRadius: 3 },
+            { label: 'Outlier', data: regLabels.map(l => regMap[l].outlier), backgroundColor: outlierAmber, borderRadius: 3 }
           ]
         },
         options: {
@@ -922,7 +965,7 @@
           layout: { padding: { top: 18 } },
           plugins: { legend: { display: false } },
           scales: {
-            x: { stacked: true, ticks: { color: tickColor, font: { size: 9 } }, grid: { display: false } },
+            x: { stacked: true, ticks: { color: tickColor, font: { size: 9, weight: 'bold' } }, grid: { display: false } },
             y: { stacked: true, beginAtZero: true, ticks: { color: tickColor, font: { size: 9 } }, grid: { color: gridColor } }
           }
         },
@@ -953,7 +996,7 @@
           plugins: {
             legend: {
               position: 'bottom',
-              labels: { color: legendColor, font: { size: 9 }, boxWidth: 8, padding: 6 }
+              labels: { color: legendColor, font: { size: 9, weight: 'bold' }, boxWidth: 8, padding: 6 }
             }
           }
         }
