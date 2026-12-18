@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal B2B O&amp;M — Acompanhamento de BDs</title>
+
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            navy: {
+              950: '#0b1120',
+              900: '#111827',
+              800: '#1f2937',
+              700: '#334155',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <!-- Ícones Lucide via CDN -->
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    /* Ajustes sutis de scrollbar e transições */
+    html { font-family: 'Inter', sans-serif; }
+    body { transition: background-color 0.25s ease, color 0.25s ease; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    .dark ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb:hover { background: #374151; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Animação suave do modal */
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-animate { animation: modalFadeIn 0.2s ease-out forwards; }
+
+    /* Animação de toast */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-animate { animation: toastIn 0.25s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#0b1120] dark:text-slate-100 min-h-screen antialiased">
+
+  <!-- Container Principal -->
+  <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-4 sm:p-5 shadow-sm">
+      <div class="flex items-start sm:items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center shadow-lg shadow-blue-500/20 shrink-0">
+          <i data-lucide="bar-chart-3" class="w-6 h-6 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Operação B2B O&amp;M
+            </h1>
+            <span id="dataSourceBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25">
+              <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+              Carregando dados...
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            Acompanhamento de BDs, SLA/TMR (Fluxo × Outlier) &amp; Gestão de Status
+          </p>
+        </div>
+      </div>
+
+      <!-- Ações do Header -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button id="btnRefresh" onclick="loadData(true)" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#2563eb] hover:bg-blue-700 text-white transition shadow-sm shadow-blue-600/20 cursor-pointer">
+          <i data-lucide="refresh-cw" id="iconRefresh" class="w-4 h-4"></i>
+          <span>Atualizar</span>
+        </button>
+
+        <button onclick="exportFilteredCSV()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#10b981] hover:bg-emerald-600 text-white transition shadow-sm shadow-emerald-600/20 cursor-pointer">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Exportar CSV</span>
+        </button>
+
+        <button id="btnThemeToggle" onclick="toggleTheme()" title="Alternar tema Claro/Escuro" class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#1f2937] dark:hover:bg-slate-700 text-slate-700 dark:text-amber-400 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+          <i data-lucide="sun" id="themeIconSun" class="w-4 h-4 hidden dark:block"></i>
+          <i data-lucide="moon" id="themeIconMoon" class="w-4 h-4 block dark:hidden"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== BARRA DE FILTROS ==================== -->
+    <section class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-4 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <i data-lucide="filter" class="w-3.5 h-3.5 text-blue-500"></i>
+          <span>Filtros</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+          <div class="flex items-center gap-1.5">
+            <span>Base TMR:</span>
+            <select id="tmrMetricSelect" onchange="applyFilters()" class="bg-slate-100 dark:bg-[#0b1120] border border-slate-300 dark:border-[#1f2937] rounded-lg px-2 py-1 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="gestor">Tempo Gestor</option>
+              <option value="atendimento">Tempo Atendimento</option>
+            </select>
+          </div>
+          <span class="hidden sm:inline text-slate-300 dark:text-slate-700">|</span>
+          <span id="lastReadInfo" class="font-medium">Última leitura: --:--:--</span>
+          <span id="filteredCountPill" class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-[#0b1120] border border-slate-200 dark:border-[#1f2937] font-semibold text-slate-700 dark:text-slate-300">
+            0 reg. exibidos
+          </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+        <!-- Regional SPI -->
+        <div>
+          <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Regional SPI</label>
+          <select id="filterRegional" onchange="applyFilters()" class="w-full bg-slate-50 dark:bg-[#0b1120] border border-slate-300 dark:border-[#1f2937] rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">Todas as Regionais</option>
+          </select>
+        </div>
+
+        <!-- Tipo TMR -->
+        <div>
+          <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Tipo TMR</label>
+          <select id="filterTmrType" onchange="applyFilters()" class="w-full bg-slate-50 dark:bg-[#0b1120] border border-slate-300 dark:border-[#1f2937] rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">Todos (Fluxo + Outlier)</option>
+            <option value="Fluxo">Fluxo (≤ 24h)</option>
+            <option value="Outlier">Outlier (&gt; 24h)</option>
+          </select>
+        </div>
+
+        <!-- Faixa TMR -->
+        <div>
+          <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Faixa TMR</label>
+          <select id="filterTmrBand" onchange="applyFilters()" class="w-full bg-slate-50 dark:bg-[#0b1120] border border-slate-300 dark:border-[#1f2937] rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">Todas as Faixas</option>
+            <option value="Ate 4h">Ate 4h (Fluxo)</option>
+            <option value="ate 12h">ate 12h (Fluxo)</option>
+            <option value="de 12h a 24h">de 12h a 24h (Fluxo)</option>
+            <option value="1 dia">1 dia (Outlier)</option>
+            <option value="2 a 3 dias">2 a 3 dias (Outlier)</option>
+            <option value="4 a 5 dias">4 a 5 dias (Outlier)</option>
+            <option value="acima de 5">acima de 5 (Outlier)</option>
+          </select>
+        </div>
+
+        <!-- Status Operacional -->
+        <div>
+          <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Status Operacional</label>
+          <select id="filterStatusOp" onchange="applyFilters()" class="w-full bg-slate-50 dark:bg-[#0b1120] border border-slate-300 dark:border-[#1f2937] rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">Todos os Status</option>
+            <option value="Em fila de atendimento">Em fila de atendimento</option>
+            <option value="Acesso">Acesso</option>
+            <option value="Processo de acionamento">Processo de acionamento</option>
+            <option value="Resolvido">Resolvido</option>
+            <option value="Deslocamento técnico">Deslocamento técnico</option>
+            <option value="Em validação">Em validação</option>
+            <option value="Em atendimento">Em atendimento</option>
+          </select>
+        </div>
+
+        <!-- Prazo Anatel -->
+        <div>
+          <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Prazo Anatel</label>
+          <select id="filterAnatel" onchange="applyFilters()" class="w-full bg-slate-50 dark:bg-[#0b1120] border border-slate-300 dark:border-[#1f2937] rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">Todos</option>
+            <option value="encerrado">Encerrado</option>
+            <option value="critico">Menos de 8 horas</option>
+            <option value="contando">Contando prazo</option>
+          </select>
+        </div>
+
+        <!-- Busca -->
+        <div>
+          <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Busca rápida</label>
+          <div class="flex gap-1.5">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="filterSearch" type="text" oninput="applyFilters()" placeholder="Seq, Cliente, Cidade..." class="w-full bg-slate-50 dark:bg-[#0b1120] border border-slate-300 dark:border-[#1f2937] rounded-xl pl-8 pr-2.5 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <button onclick="clearFilters()" title="Limpar filtros" class="px-2.5 py-2 rounded-xl text-xs font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 border border-slate-200 dark:border-[#1f2937] transition whitespace-nowrap cursor-pointer">
+              Limpar
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5 CARDS KPI ==================== -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <!-- KPI 1: Total de BDs -->
+      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-4 sm:p-5 shadow-sm hover:border-blue-500/40 transition">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total de BDs</span>
+          <i data-lucide="layers" class="w-4 h-4 text-[#2563eb]"></i>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiTotal" class="text-3xl font-extrabold text-[#2563eb] tracking-tight">0</span>
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">BDs</span>
+        </div>
+        <p id="kpiTotalSub" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Média: 0,0 BDs/dia</p>
+      </div>
+
+      <!-- KPI 2: Fluxo -->
+      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-4 sm:p-5 shadow-sm hover:border-emerald-500/40 transition">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Fluxo (≤ 24h)</span>
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-[#10b981]"></i>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiFluxo" class="text-3xl font-extrabold text-[#10b981] tracking-tight">0</span>
+          <span id="kpiFluxoPct" class="text-sm font-bold text-emerald-600 dark:text-emerald-400">0,0%</span>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Dentro do padrão operacional</p>
+      </div>
+
+      <!-- KPI 3: Outliers -->
+      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-4 sm:p-5 shadow-sm hover:border-amber-500/40 transition">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Outliers (&gt; 24h)</span>
+          <i data-lucide="alert-triangle" class="w-4 h-4 text-[#f59e0b]"></i>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiOutlier" class="text-3xl font-extrabold text-[#f59e0b] tracking-tight">0</span>
+          <span id="kpiOutlierPct" class="text-sm font-bold text-amber-600 dark:text-amber-400">0,0%</span>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Acima de 1 dia em gestão</p>
+      </div>
+
+      <!-- KPI 4: Prazo Anatel Crítico / Encerrado -->
+      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-4 sm:p-5 shadow-sm hover:border-red-500/40 transition">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Anatel Crítico / Enc.</span>
+          <i data-lucide="clock-alert" class="w-4 h-4 text-[#ef4444]"></i>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiAnatel" class="text-3xl font-extrabold text-[#ef4444] tracking-tight">0</span>
+          <span id="kpiAnatelPct" class="text-sm font-bold text-red-600 dark:text-red-400">0,0%</span>
+        </div>
+        <p id="kpiAnatelSub" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">0 encerrados • 0 &lt; 8h</p>
+      </div>
+
+      <!-- KPI 5: Resolvidos / Em Atendimento -->
+      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-4 sm:p-5 shadow-sm hover:border-blue-400/40 transition">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Resolvidos / Em Atend.</span>
+          <i data-lucide="activity" class="w-4 h-4 text-sky-400"></i>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiAtend" class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">0</span>
+          <span id="kpiAtendPct" class="text-sm font-bold text-sky-600 dark:text-sky-400">0,0%</span>
+        </div>
+        <p id="kpiAtendSub" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">0 resolvidos • 0 em atendimento</p>
+      </div>
+    </section>
+
+    <!-- ==================== GRÁFICOS GERENCIAIS ==================== -->
+    <!-- Linha 1: Evolutivo Diário (largura maior) + Status Operacional -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <!-- Gráfico Evolutivo Diário -->
+      <div class="lg:col-span-2 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-5 shadow-sm flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">
+              Fluxo Evolutivo Diário
+              <span class="text-xs font-normal text-slate-500 dark:text-slate-400 ml-1">(Fluxo × Outlier por Data de Criação)</span>
+            </h2>
+          </div>
+          <div class="flex items-center gap-4 text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#10b981]"></span>Fluxo</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#ef4444]"></span>Outlier</span>
+          </div>
+        </div>
+        <div class="relative h-[280px] w-full flex-1">
+          <canvas id="chartEvolution"></canvas>
+        </div>
+      </div>
+
+      <!-- Gráfico de Status Operacional -->
+      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-5 shadow-sm flex flex-col">
+        <div class="mb-4">
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">Status Operacional</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Distribuição atual dos BDs</p>
+        </div>
+        <div class="relative h-[280px] w-full flex-1">
+          <canvas id="chartStatus"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Linha 2: Faixas TMR + Regional SPI -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- Gráfico de Faixas TMR -->
+      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-5 shadow-sm flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">Distribuição por Faixa TMR</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Regra operacional: Fluxo (≤ 24h) vs Outlier (&gt; 24h)</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#10b981]"></span>Fluxo</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#f59e0b]"></span>Outlier</span>
+          </div>
+        </div>
+        <div class="relative h-[270px] w-full flex-1">
+          <canvas id="chartTmrBands"></canvas>
+        </div>
+      </div>
+
+      <!-- Gráfico por Regional SPI -->
+      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-5 shadow-sm flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">Volume por Regional SPI</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Composição empilhada: Fluxo × Outlier</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#2563eb]"></span>Fluxo</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#f59e0b]"></span>Outlier</span>
+          </div>
+        </div>
+        <div class="relative h-[270px] w-full flex-1">
+          <canvas id="chartRegional"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== RESUMO TABULAR: TOTAIS POR REGIONAL SPI ==================== -->
+    <section class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">Totais por Regional SPI</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Resumo consolidado de volumetria, % de participação, TMR e Prazo Anatel encerrado</p>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-[#1f2937] text-slate-500 dark:text-slate-400 uppercase text-[11px] tracking-wider">
+              <th class="py-2.5 px-3 font-semibold">Regional SPI</th>
+              <th class="py-2.5 px-3 font-semibold text-right">Total</th>
+              <th class="py-2.5 px-3 font-semibold text-right">% Part.</th>
+              <th class="py-2.5 px-3 font-semibold text-right text-emerald-600 dark:text-emerald-400">Fluxo</th>
+              <th class="py-2.5 px-3 font-semibold text-right text-amber-600 dark:text-amber-400">Outlier</th>
+              <th class="py-2.5 px-3 font-semibold text-right text-red-600 dark:text-red-400">Prazo Encerrado</th>
+            </tr>
+          </thead>
+          <tbody id="regionalSummaryBody" class="divide-y divide-slate-100 dark:divide-[#1f2937]/70">
+            <!-- Preenchido via JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== TABELA DETALHADA ==================== -->
+    <section class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl shadow-sm overflow-hidden">
+      <div class="p-5 border-b border-slate-200 dark:border-[#1f2937] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">Tabela Detalhada de BDs</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Clique nos cabeçalhos para ordenar ou em <strong>Gerenciar</strong> para alterar Status e registrar Observações no histórico</p>
+        </div>
+        <span id="tableCountBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 self-start sm:self-auto">
+          0 registros
+        </span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead class="bg-slate-50 dark:bg-[#0b1120]/80 border-b border-slate-200 dark:border-[#1f2937] text-slate-500 dark:text-slate-400 uppercase text-[11px] tracking-wider select-none">
+            <tr>
+              <th onclick="sortTable('seq')" class="py-3 px-4 font-semibold cursor-pointer hover:text-blue-500 transition whitespace-nowrap">
+                Seq <span id="sort-seq" class="ml-0.5"></span>
+              </th>
+              <th onclick="sortTable('cliente')" class="py-3 px-4 font-semibold cursor-pointer hover:text-blue-500 transition">
+                Cliente / Município <span id="sort-cliente" class="ml-0.5"></span>
+              </th>
+              <th onclick="sortTable('regionalSpi')" class="py-3 px-4 font-semibold cursor-pointer hover:text-blue-500 transition whitespace-nowrap">
+                Regional SPI <span id="sort-regionalSpi" class="ml-0.5"></span>
+              </th>
+              <th onclick="sortTable('indicadorAnatel')" class="py-3 px-4 font-semibold cursor-pointer hover:text-blue-500 transition whitespace-nowrap">
+                Prazo Anatel <span id="sort-indicadorAnatel" class="ml-0.5"></span>
+              </th>
+              <th onclick="sortTable('tmrSeconds')" class="py-3 px-4 font-semibold cursor-pointer hover:text-blue-500 transition whitespace-nowrap">
+                Tempo Gestor <span id="sort-tmrSeconds" class="ml-0.5"></span>
+              </th>
+              <th onclick="sortTable('tmrBand')" class="py-3 px-4 font-semibold cursor-pointer hover:text-blue-500 transition whitespace-nowrap">
+                Faixa TMR <span id="sort-tmrBand" class="ml-0.5"></span>
+              </th>
+              <th onclick="sortTable('statusOp')" class="py-3 px-4 font-semibold cursor-pointer hover:text-blue-500 transition whitespace-nowrap">
+                Status Operacional <span id="sort-statusOp" class="ml-0.5"></span>
+              </th>
+              <th class="py-3 px-4 font-semibold min-w-[200px]">Última Observação</th>
+              <th class="py-3 px-4 font-semibold text-center whitespace-nowrap">Ação</th>
+            </tr>
+          </thead>
+          <tbody id="detailTableBody" class="divide-y divide-slate-100 dark:divide-[#1f2937]/70">
+            <!-- Preenchido via JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden py-12 text-center px-4">
+        <i data-lucide="inbox" class="w-10 h-10 text-slate-400 mx-auto mb-2"></i>
+        <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">Nenhum BD encontrado com os filtros atuais.</p>
+        <button onclick="clearFilters()" class="mt-3 px-4 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition cursor-pointer">
+          Limpar filtros
+        </button>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs text-slate-400 dark:text-slate-500 pb-4">
+      Portal B2B O&amp;M — Acompanhamento de BDs • Alterações de Status e Observações salvas localmente no navegador (localStorage)
+    </footer>
+  </div>
+
+  <!-- ==================== MODAL GERENCIAR BD ==================== -->
+  <div id="manageModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="modal-animate bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#1f2937] rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+
+      <!-- Cabeçalho do Modal -->
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-[#1f2937] flex items-center justify-between bg-slate-50 dark:bg-[#0b1120]/60">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-blue-600/15 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+            <i data-lucide="clipboard-edit" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              Gerenciar BD <span id="modalSeqTitle" class="text-blue-600 dark:text-blue-400 font-mono">#</span>
+            </h3>
+            <p id="modalClienteSub" class="text-xs text-slate-500 dark:text-slate-400 truncate max-w-md">-</p>
+          </div>
+        </div>
+        <button onclick="closeManageModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-[#1f2937] transition cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Corpo do Modal (rolável) -->
+      <div class="p-6 overflow-y-auto space-y-6 flex-1">
+
+        <!-- Resumo Completo do BD -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 dark:bg-[#0b1120] border border-slate-200 dark:border-[#1f2937] rounded-xl p-4 text-xs">
+          <div>
+            <span class="text-slate-500 dark:text-slate-400 block">Seq</span>
+            <span id="mSeq" class="font-bold font-mono text-slate-900 dark:text-white">-</span>
+          </div>
+          <div class="col-span-2 sm:col-span-2">
+            <span class="text-slate-500 dark:text-slate-400 block">Cliente</span>
+            <span id="mCliente" class="font-semibold text-slate-900 dark:text-white">-</span>
+          </div>
+          <div>
+            <span class="text-slate-500 dark:text-slate-400 block">Número LP</span>
+            <span id="mLP" class="font-mono text-slate-800 dark:text-slate-200">-</span>
+          </div>
+          <div>
+            <span class="text-slate-500 dark:text-slate-400 block">Município</span>
+            <span id="mMunicipio" class="font-medium text-slate-800 dark:text-slate-200">-</span>
+          </div>
+          <div>
+            <span class="text-slate-500 dark:text-slate-400 block">Regional SPI</span>
+            <span id="mRegional" class="font-semibold text-blue-600 dark:text-blue-400">-</span>
+          </div>
+          <div>
+            <span class="text-slate-500 dark:text-slate-400 block">Prazo Anatel</span>
+            <span id="mAnatel" class="font-medium text-slate-800 dark:text-slate-200">-</span>
+          </div>
+          <div>
+            <span class="text-slate-500 dark:text-slate-400 block">Tempo Gestor</span>
+            <span id="mTempoGestor" class="font-mono font-semibold text-slate-900 dark:text-white">-</span>
+          </div>
+          <div>
+            <span class="text-slate-500 dark:text-slate-400 block">Faixa TMR</span>
+            <span id="mFaixaTmr" class="font-semibold">-</span>
+          </div>
+          <div class="col-span-2">
+            <span class="text-slate-500 dark:text-slate-400 block">Protocolo Acionamento</span>
+            <span id="mProtocolo" class="font-medium text-slate-800 dark:text-slate-200">-</span>
+          </div>
+          <div>
+            <span class="text-slate-500 dark:text-slate-400 block">Técnico</span>
+            <span id="mTecnico" class="font-medium text-slate-800 dark:text-slate-200">-</span>
+          </div>
+        </div>
+
+        <!-- Formulário de Atualização -->
+        <form id="manageForm" onsubmit="saveBdUpdate(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="mStatusSelect" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                Novo Status Operacional *
+              </label>
+              <select id="mStatusSelect" required class="w-full bg-slate-50 dark:bg-[#0b1120] border border-slate-300 dark:border-[#1f2937] rounded-xl px-3 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="Em fila de atendimento">Em fila de atendimento</option>
+                <option value="Acesso">Acesso</option>
+                <option value="Processo de acionamento">Processo de acionamento</option>
+                <option value="Resolvido">Resolvido</option>
+                <option value="Deslocamento técnico">Deslocamento técnico</option>
+                <option value="Em validação">Em validação</option>
+                <option value="Em atendimento">Em atendimento</option>
+              </select>
+            </div>
+            <div>
+              <label for="mOperatorInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                Operador / Responsável <span class="font-normal text-slate-400">(opcional)</span>
+              </label>
+              <input id="mOperatorInput" type="text" placeholder="Ex: João Silva" class="w-full bg-slate-50 dark:bg-[#0b1120] border border-slate-300 dark:border-[#1f2937] rounded-xl px-3 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+          </div>
+
+          <div>
+            <label for="mObsInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              Nova Observação
+            </label>
+            <textarea id="mObsInput" rows="3" placeholder="Descreva a tratativa, previsão de retorno, acionamento de campo..." class="w-full bg-slate-50 dark:bg-[#0b1120] border border-slate-300 dark:border-[#1f2937] rounded-xl px-3 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
+          </div>
+
+          <div class="flex items-center justify-end gap-2.5 pt-1">
+            <button type="button" onclick="closeManageModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1f2937] transition cursor-pointer">
+              Cancelar
+            </button>
+            <button type="submit" class="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-semibold bg-[#2563eb] hover:bg-blue-700 text-white shadow-sm shadow-blue-600/20 transition cursor-pointer">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              Salvar Atualização
+            </button>
+          </div>
+        </form>
+
+        <!-- Linha do Tempo (Histórico) -->
+        <div class="pt-4 border-t border-slate-200 dark:border-[#1f2937]">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 flex items-center gap-2">
+            <i data-lucide="history" class="w-4 h-4 text-blue-500"></i>
+            Histórico de Alterações &amp; Observações
+          </h4>
+          <div id="modalHistoryTimeline" class="space-y-3">
+            <!-- Preenchido via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Notificação -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] space-y-2 pointer-events-none"></div>
+
+  <!-- ==================== SCRIPT PRINCIPAL ==================== -->
+  <script>
+    // -------------------------------------------------------------------------
+    // CONSTANTES E CONFIGURAÇÃO
+    // -------------------------------------------------------------------------
+    const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQSucYYFTqfkMBWu1XiihKapYPGWGC7rSvKBer7U-hzo6PEQdUZV9FmzymtiejZQw8S4VYbIinyfYu7/pub?gid=1951901781&single=true&output=csv';
+    const STORAGE_KEY_HISTORY = 'b2b_om_bd_history_v1';
+    const STORAGE_KEY_THEME = 'b2b_om_theme_v1';
+
+    const STATUS_OPTIONS = [
+      'Em fila de atendimento',
+      'Acesso',
+      'Processo de acionamento',
+      'Resolvido',
+      'Deslocamento técnico',
+      'Em validação',
+      'Em atendimento'
+    ];
+
+    const TMR_BAND_ORDER = [
+      'Ate 4h',
+      'ate 12h',
+      'de 12h a 24h',
+      '1 dia',
+      '2 a 3 dias',
+      '4 a 5 dias',
+      'acima de 5'
+    ];
+
+    // 17 registros reais de fallback caso o navegador bloqueie CORS ou rede
+    const FALLBACK_RECORDS = [
+      {
+        seq: '7087032', cliente: 'OMICRON ENERGY SOLUTIONS DO B', numeroLp: '116093231269995', nomeTecnico: 'x',
+        municipio: 'SOROCABA', regionalSpi: 'CN-15', indicadorAnatel: 'Prazo Anatel encerrado.', prazoAnatel: '00:00:00',
+        status: 'Ativo', tipoIncidencia: 'Dados', grupoResponsavel: 'DO PAA TX', tipoAbert: 'Repetida 7 Dias',
+        procedencia: 'Preventivo', segmento: 'NEGÓCIO', dataCriacao: '26/11/26 15:33',
+        tempoAtendimentoSeg: 29974, tempoAtendimentoHHMMSS: '8:19:34',
+        tempoGestorSeg: 1900080, tempoGestorHHMMSS: '527:48:00',
+        protocoloAcionamento: 'aguard agendamento do cliente', observacaoSheet: '', statusOpSheet: ''
+      },
+      {
+        seq: '7119854', cliente: 'COMPANHIA DE SANEAMENTO BASIC', numeroLp: '110353558110396', nomeTecnico: 'x',
+        municipio: 'APIAI', regionalSpi: 'CN-15', indicadorAnatel: 'Prazo Anatel encerrado.', prazoAnatel: '00:00:00',
+        status: 'Ativo', tipoIncidencia: 'Dados', grupoResponsavel: 'DO PAA TX', tipoAbert: 'Repetida 7 Dias',
+        procedencia: 'Reativo', segmento: 'EMPRESA', dataCriacao: '10/12/26 10:25',
+        tempoAtendimentoSeg: 29974, tempoAtendimentoHHMMSS: '8:19:34',
+        tempoGestorSeg: 639600, tempoGestorHHMMSS: '177:40:00',
+        protocoloAcionamento: 'Eliel', observacaoSheet: '', statusOpSheet: ''
+      },
+      {
+        seq: '7132855', cliente: 'LOUIS DREYFUS COMPANY BRASIL', numeroLp: '114553284014594', nomeTecnico: '',
+        municipio: 'PEDERNEIRAS', regionalSpi: 'CN-14', indicadorAnatel: 'Prazo Anatel encerrado.', prazoAnatel: '00:00:00',
+        status: 'Ativo', tipoIncidencia: 'Dados', grupoResponsavel: 'DO BRU TX', tipoAbert: 'Repetida 7 Dias',
+        procedencia: 'Reativo', segmento: 'EMPRESA', dataCriacao: '15/12/26 14:43',
+        tempoAtendimentoSeg: 9268, tempoAtendimentoHHMMSS: '2:34:28',
+        tempoGestorSeg: 178560, tempoGestorHHMMSS: '49:36:00',
+        protocoloAcionamento: 'Técnico ELIVELTON TRINDADE DE OLIVEIRA (14) 99605-', observacaoSheet: '', statusOpSheet: ''
+      },
+      {
+        seq: '7133606', cliente: 'DEPARTAMENTO DE ESTRADAS DE R', numeroLp: '114673642016597', nomeTecnico: 'x',
+        municipio: 'PINDAMONHANGABA', regionalSpi: 'CN-12', indicadorAnatel: 'Prazo Anatel encerrado.', prazoAnatel: '00:00:00',
+        status: 'Ativo', tipoIncidencia: 'Dados', grupoResponsavel: 'DO SJC TX', tipoAbert: 'Repetida 7 Dias',
+        procedencia: 'Reativo', segmento: 'EMPRESA', dataCriacao: '15/12/26 18:17',
+        tempoAtendimentoSeg: 12155, tempoAtendimentoHHMMSS: '3:22:35',
+        tempoGestorSeg: 141660, tempoGestorHHMMSS: '39:21:00',
+        protocoloAcionamento: 'DANIEL/ALEXSANDRO', observacaoSheet: '', statusOpSheet: ''
+      },
+      {
+        seq: '7134753', cliente: 'TK LOGISTICA DO BRASIL LTDA', numeroLp: '112753875019794', nomeTecnico: '',
+        municipio: 'INDAIATUBA', regionalSpi: 'CN-19CAS', indicadorAnatel: 'Menos de 8 horas para o fim do prazo Anatel.', prazoAnatel: '05:00:18',
+        status: 'Ativo', tipoIncidencia: 'Dados', grupoResponsavel: 'DO CAS TX', tipoAbert: 'Repetida 30 Dias',
+        procedencia: 'Reativo', segmento: 'NEGÓCIO', dataCriacao: '16/12/26 09:45',
+        tempoAtendimentoSeg: 12155, tempoAtendimentoHHMMSS: '3:22:35',
+        tempoGestorSeg: 165180, tempoGestorHHMMSS: '45:53:00',
+        protocoloAcionamento: 'SANDRO MORETI DUARTE (19) 99622-5869', observacaoSheet: '', statusOpSheet: ''
+      },
+      {
+        seq: '7135675', cliente: 'DEPARTAMENTO DE ESTRADAS DE R', numeroLp: '115663671100493', nomeTecnico: 'X',
+        municipio: 'SAO LUIS DO PARAITINGA', regionalSpi: 'CN-12', indicadorAnatel: 'Menos de 8 horas para o fim do prazo Anatel.', prazoAnatel: '06:22:42',
+        status: 'Parado', tipoIncidencia: 'Dados', grupoResponsavel: 'DO SJC TX', tipoAbert: 'Repetida 30 Dias',
+        procedencia: 'Reativo', segmento: 'EMPRESA', dataCriacao: '16/12/26 14:18',
+        tempoAtendimentoSeg: 1329, tempoAtendimentoHHMMSS: '0:22:09',
+        tempoGestorSeg: 134700, tempoGestorHHMMSS: '37:25:00',
+        protocoloAcionamento: 'TA-372230996- AGUARDANDO TRATATIVA.', observacaoSheet: '', statusOpSheet: ''
+      },
+      {
+        seq: '7136004', cliente: 'CASTROLANDA - COOPERATIVA AGR', numeroLp: '112863562031799', nomeTecnico: 'X',
+        municipio: 'ITABERA', regionalSpi: 'CN-15', indicadorAnatel: 'Prazo Anatel encerrado.', prazoAnatel: '00:00:00',
+        status: 'Ativo', tipoIncidencia: 'Dados', grupoResponsavel: 'DO PAA TX', tipoAbert: 'Repetida 7 Dias',
+        procedencia: 'Reativo', segmento: 'NEGÓCIO', dataCriacao: '16/12/26 15:40',
+        tempoAtendimentoSeg: 17483, tempoAtendimentoHHMMSS: '4:51:23',
+        tempoGestorSeg: 90720, tempoGestorHHMMSS: '25:12:00',
+        protocoloAcionamento: 'Junior', observacaoSheet: '', statusOpSheet: ''
+      },
+      {
+        seq: '7136409', cliente: 'RIO PARANAPANEMA ENERGIA SA', numeroLp: '115873277101095', nomeTecnico: '',
+        municipio: 'SANDOVALINA', regionalSpi: 'CN-18', indicadorAnatel: 'Contando prazo Anatel.', prazoAnatel: '16:37:02',
+        status: 'Parado', tipoIncidencia: 'Dados', grupoResponsavel: 'DO BRU TX', tipoAbert: 'Repetida 7 Dias',
+        procedencia: 'Preventivo', segmento: 'EMPRESA', dataCriacao: '16/12/26 17:27',
+        tempoAtendimentoSeg: 29974, tempoAtendimentoHHMMSS: '8:19:34',
+        tempoGestorSeg: 165120, tempoGestorHHMMSS: '45:52:00',
+        protocoloAcionamento: 'Aguardando liberação do cliente para serviço em a', observacaoSheet: '', statusOpSheet: ''
+      },
+      {
+        seq: '7137339', cliente: 'COOPERATIVA DOS PLANTADORES D', numeroLp: '112933522113896', nomeTecnico: 'X',
+        municipio: 'ITAPEVA', regionalSpi: 'CN-15', indicadorAnatel: 'Contando prazo Anatel.', prazoAnatel: '12:37:15',
+        status: 'Ativo', tipoIncidencia: 'Dados', grupoResponsavel: 'DO PAA TX', tipoAbert: 'Repetida 30 Dias',
+        procedencia: 'Reativo', segmento: 'NEGÓCIO', dataCriacao: '17/12/26 08:00',
+        tempoAtendimentoSeg: 8436, tempoAtendimentoHHMMSS: '2:20:36',
+        tempoGestorSeg: 85080, tempoGestorHHMMSS: '23:38:00',
+        protocoloAcionamento: 'ACACIO JUNIOR', observacaoSheet: '', statusOpSheet: ''
+      },
+      {
+        seq: '7137496', cliente: 'TELEFONICA BRASIL SA', numeroLp: '112313274903091', nomeTecnico: 'x',
+        municipio: 'GALIA', regionalSpi: 'CN-14', indicadorAnatel: 'Contando prazo Anatel.', prazoAnatel: '10:59:37',
+        status: 'Ativo', tipoIncidencia: 'Dados', grupoResponsavel: 'DO BRU TX', tipoAbert: 'Inicial',
+        procedencia: 'Reativo', segmento: 'EMPRESA', dataCriacao: '17/12/26 08:40',
+        tempoAtendimentoSeg: 13787, tempoAtendimentoHHMMSS: '3:49:47',
+        tempoGestorSeg: 84420, tempoGestorHHMMSS: '23:27:00',
+        protocoloAcionamento: 'wanderson 14 99701-8457', observacaoSheet: '', statusOpSheet: ''
+      },
+      {
+        seq: '7137516', cliente: 'TELEFONICA BRASIL S.A.', numeroLp: '112313274902796', nomeTecnico: 'x',
+        municipio: 'GALIA', regionalSpi: 'CN-14', indicadorAnatel: 'Contando prazo Anatel.', prazoAnatel: '11:03:39',
+        status: 'Ativo', tipoIncidencia: 'Dados', grupoResponsavel: 'DO BRU TX', tipoAbert: 'Inicial',
+        procedencia: 'Reativo', segmento: 'EMPRESA', dataCriacao: '17/12/26 08:45',
+        tempoAtendimentoSeg: 13439, tempoAtendimentoHHMMSS: '3:43:59',
+        tempoGestorSeg: 83820, tempoGestorHHMMSS: '23:17:00',
+        protocoloAcionamento: 'wanderson 14 99701-8457', observacaoSheet: '', statusOpSheet: ''
+      },
+      {
+        seq: '7137562', cliente: 'OI S/A', numeroLp: '113730163025795', nomeTecnico: '',
+        municipio: 'MINEIROS DO TIETE', regionalSpi: 'CN-14', indicadorAnatel: 'Contando prazo Anatel.', prazoAnatel: '15:02:18',
+        status: 'Ativo', tipoIncidencia: 'Dados', grupoResponsavel: 'DO BRU TX', tipoAbert: 'Inicial',
+        procedencia: 'Reativo', segmento: 'OPERADORA', dataCriacao: '17/12/26 08:58',
+        tempoAtendimentoSeg: 10869, tempoAtendimentoHHMMSS: '3:01:09',
+        tempoGestorSeg: 19980, tempoGestorHHMMSS: '5:33:00',
+        protocoloAcionamento: 'Elivelton Trinidade', observacaoSheet: '', statusOpSheet: ''
+      },
+      {
+        seq: '7137587', cliente: 'COOPERATIVA DE CREDITO CREDIG', numeroLp: '111693546004794', nomeTecnico: 'x',
+        municipio: 'CORDEIROPOLIS', regionalSpi: 'CN-19PAA', indicadorAnatel: 'Contando prazo Anatel.', prazoAnatel: '15:44:11',
+        status: 'Ativo', tipoIncidencia: 'Dados', grupoResponsavel: 'DO PAA TX', tipoAbert: 'Repetida 7 Dias',
+        procedencia: 'Reativo', segmento: 'EMPRESA', dataCriacao: '17/12/26 09:08',
+        tempoAtendimentoSeg: 8932, tempoAtendimentoHHMMSS: '2:28:52',
+        tempoGestorSeg: 28920, tempoGestorHHMMSS: '8:02:00',
+        protocoloAcionamento: 'Paulo Eduardo Fixa RCO, Jr 19 99710-7382', observacaoSheet: '', statusOpSheet: ''
+      },
+      {
+        seq: '7137627', cliente: 'Fundação para o Desenvolvimen', numeroLp: '112260218385296', nomeTecnico: '',
+        municipio: 'FRANCA', regionalSpi: 'CN-16', indicadorAnatel: 'Contando prazo Anatel.', prazoAnatel: '12:31:19',
+        status: 'Ativo', tipoIncidencia: 'Dados', grupoResponsavel: 'DO BRU TX', tipoAbert: 'Inicial',
+        procedencia: 'Proativo', segmento: 'EMPRESA', dataCriacao: '17/12/26 09:18',
+        tempoAtendimentoSeg: 10092, tempoAtendimentoHHMMSS: '2:48:12',
+        tempoGestorSeg: 76860, tempoGestorHHMMSS: '21:21:00',
+        protocoloAcionamento: '', observacaoSheet: '', statusOpSheet: ''
+      },
+      {
+        seq: '7137778', cliente: 'COOPERCITRUS COOPERATIVA DE P', numeroLp: '', nomeTecnico: '',
+        municipio: 'BEBEDOURO', regionalSpi: 'CN-17', indicadorAnatel: 'Menos de 8 horas para o fim do prazo Anatel.', prazoAnatel: '03:00:34',
+        status: 'Ativo', tipoIncidencia: 'DDR', grupoResponsavel: 'DO BRU CX', tipoAbert: 'Repetida 30 Dias',
+        procedencia: 'Reativo', segmento: '3-0 EMPRESAS', dataCriacao: '17/12/26 09:58',
+        tempoAtendimentoSeg: 18954, tempoAtendimentoHHMMSS: '5:15:54',
+        tempoGestorSeg: 75840, tempoGestorHHMMSS: '21:04:00',
+        protocoloAcionamento: 'Giulliano 17 99669-8192', observacaoSheet: '', statusOpSheet: ''
+      },
+      {
+        seq: '7137816', cliente: 'MTE-THOMSON INDUSTRIA E COMER', numeroLp: '113153867119391', nomeTecnico: '',
+        municipio: 'JAGUARIUNA', regionalSpi: 'CN-19CAS', indicadorAnatel: 'Contando prazo Anatel.', prazoAnatel: '15:14:14',
+        status: 'Parado', tipoIncidencia: 'Dados', grupoResponsavel: 'DO CAS TX', tipoAbert: 'Repetida 7 Dias',
+        procedencia: 'Reativo', segmento: 'NEGÓCIO', dataCriacao: '17/12/26 10:07',
+        tempoAtendimentoSeg: 50611, tempoAtendimentoHHMMSS: '14:03:31',
+        tempoGestorSeg: 60540, tempoGestorHHMMSS: '16:49:00',
+        protocoloAcionamento: '', observacaoSheet: '', statusOpSheet: ''
+      },
+      {
+        seq: '7137876', cliente: 'MINISTERIO PUBLICO DO ESTADO', numeroLp: '113153867520495', nomeTecnico: '',
+        municipio: 'JAGUARIUNA', regionalSpi: 'CN-19CAS', indicadorAnatel: 'Contando prazo Anatel.', prazoAnatel: '16:26:52',
+        status: 'Ativo', tipoIncidencia: 'Dados', grupoResponsavel: 'DO CAS TX', tipoAbert: 'Repetida 7 Dias',
+        procedencia: 'Reativo', segmento: 'EMPRESA', dataCriacao: '17/12/26 10:23',
+        tempoAtendimentoSeg: 10869, tempoAtendimentoHHMMSS: '3:01:09',
+        tempoGestorSeg: 19320, tempoGestorHHMMSS: '5:22:00',
+        protocoloAcionamento: '', observacaoSheet: '', statusOpSheet: ''
+      }
+    ];
+
+    // -------------------------------------------------------------------------
+    // ESTADO GLOBAL DA APLICAÇÃO
+    // -------------------------------------------------------------------------
+    let rawRecords = [];       // Registros vindos da planilha ou fallback
+    let enrichedRecords = [];  // Registros com TMR calculado + overrides do localStorage
+    let filteredRecords = [];  // Registros após aplicação dos filtros
+    let historyStore = {};     // Mapa { [seq]: Array<{ timestamp, operator, prevStatus, newStatus, obs }> }
+    let currentSort = { key: 'tmrSeconds', dir: 'desc' };
+    let activeModalSeq = null;
+    let charts = {};
+
+    // -------------------------------------------------------------------------
+    // INICIALIZAÇÃO
+    // -------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      loadHistoryStore();
+      if (window.lucide) lucide.createIcons();
+      loadData(false);
+    });
+
+    // -------------------------------------------------------------------------
+    // TEMA CLARO / ESCURO
+    // -------------------------------------------------------------------------
+    function initTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY_THEME);
+      if (saved === 'light') {
+        document.documentElement.classList.remove('dark');
+      } else {
+        document.documentElement.classList.add('dark');
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
+      if (window.lucide) lucide.createIcons();
+      renderCharts(); // Atualiza cores de texto/grade dos gráficos
+    }
+
+    // -------------------------------------------------------------------------
+    // PERSISTÊNCIA LOCAL (HISTÓRICO DE STATUS E OBSERVAÇÕES)
+    // -------------------------------------------------------------------------
+    function loadHistoryStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_HISTORY);
+        historyStore = raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        historyStore = {};
+      }
+    }
+
+    function saveHistoryStore() {
+      try {
+        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyStore));
+      } catch (e) {
+        showToast('Não foi possível salvar no armazenamento local.', 'error');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // REGRA DE TMR E CLASSIFICAÇÃO (IMAGEM 1)
+    // -------------------------------------------------------------------------
+    function classifyTMR(seconds) {
+      const s = Number(seconds) || 0;
+      if (s <= 14400) return { band: 'Ate 4h', type: 'Fluxo' };
+      if (s <= 43200) return { band: 'ate 12h', type: 'Fluxo' };
+      if (s <= 86400) return { band: 'de 12h a 24h', type: 'Fluxo' };
+      if (s <= 172800) return { band: '1 dia', type: 'Outlier' };
+      if (s <= 345600) return { band: '2 a 3 dias', type: 'Outlier' };
+      if (s <= 432000) return { band: '4 a 5 dias', type: 'Outlier' };
+      return { band: 'acima de 5', type: 'Outlier' };
+    }
+
+    // -------------------------------------------------------------------------
+    // PARSER CSV ROBUSTO (com suporte a aspas e segunda coluna "Status")
+    // -------------------------------------------------------------------------
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let cell = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (ch === '"') {
+          if (inQuotes && next === '"') {
+            cell += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          row.push(cell.trim());
+          cell = '';
+        } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+          if (ch === '\r' && next === '\n') i++;
+          row.push(cell.trim());
+          if (row.some(c => c !== '')) rows.push(row);
+          row = [];
+          cell = '';
+        } else {
+          cell += ch;
+        }
+      }
+      if (cell !== '' || row.length > 0) {
+        row.push(cell.trim());
+        if (row.some(c => c !== '')) rows.push(row);
+      }
+
+      if (rows.length < 2) return [];
+
+      // Identifica índices pelo cabeçalho (lidando com coluna "Status" duplicada)
+      const headers = rows[0].map(h => h.trim().toLowerCase());
+      const findIdx = (name, occurrence = 1) => {
+        let count = 0;
+        for (let i = 0; i < headers.length; i++) {
+          if (headers[i] === name.toLowerCase()) {
+            count++;
+            if (count === occurrence) return i;
+          }
+        }
+        return -1;
+      };
+
+      const idxSeq = findIdx('seq');
+      const idxIndAnatel = findIdx('indicador prazo anatel');
+      const idxPrazoAnatel = findIdx('prazo anatel');
+      const idxStatus1 = findIdx('status', 1);
+      const idxTipoInc = findIdx('tipo incidência') !== -1 ? findIdx('tipo incidência') : findIdx('tipo incidencia');
+      const idxCliente = findIdx('cliente');
+      const idxLP = findIdx('número lp') !== -1 ? findIdx('número lp') : findIdx('numero lp');
+      const idxTecnico = findIdx('nome técnico') !== -1 ? findIdx('nome técnico') : findIdx('nome tecnico');
+      const idxProtocolo = findIdx('protocolo acionamento');
+      const idxGrupo = findIdx('grupo responsável') !== -1 ? findIdx('grupo responsável') : findIdx('grupo responsavel');
+      const idxTipoAbert = findIdx('tipo abert');
+      const idxProcedencia = findIdx('procedência') !== -1 ? findIdx('procedência') : findIdx('procedencia');
+      const idxSegmento = findIdx('segmento');
+      const idxMunicipio = findIdx('município') !== -1 ? findIdx('município') : findIdx('municipio');
+      const idxDataCriacao = findIdx('data criação') !== -1 ? findIdx('data criação') : findIdx('data criacao');
+      const idxDataReclamacao = findIdx('data reclamação') !== -1 ? findIdx('data reclamação') : findIdx('data reclamacao');
+      const idxTempoAtendSeg = findIdx('tempo_atendimento_segundos');
+      const idxTempoAtendFmt = findIdx('tempo_atendimento_hhmmss');
+      const idxTempoGestorSeg = findIdx('tempo_gestor_segundos');
+      const idxTempoGestorFmt = findIdx('tempo_gestor_hhmmss');
+      const idxRegionalSpi = findIdx('regional spi');
+      const idxObs = findIdx('observação') !== -1 ? findIdx('observação') : findIdx('observacao');
+      const idxStatusOp = findIdx('status', 2);
+
+      const records = [];
+      for (let r = 1; r < rows.length; r++) {
+        const cols = rows[r];
+        const seq = idxSeq >= 0 ? (cols[idxSeq] || '') : '';
+        if (!seq) continue;
+
+        const parseNum = (v) => {
+          const cleaned = String(v || '0').replace(/\./g, '').replace(',', '.').replace(/[^\d.-]/g, '');
+          const n = parseFloat(cleaned);
+          return isNaN(n) ? 0 : n;
+        };
+
+        records.push({
+          seq,
+          cliente: idxCliente >= 0 ? (cols[idxCliente] || '') : '',
+          numeroLp: idxLP >= 0 ? (cols[idxLP] || '') : '',
+          nomeTecnico: idxTecnico >= 0 ? (cols[idxTecnico] || '') : '',
+          municipio: idxMunicipio >= 0 ? (cols[idxMunicipio] || '') : '',
+          regionalSpi: idxRegionalSpi >= 0 ? (cols[idxRegionalSpi] || 'N/I') : 'N/I',
+          indicadorAnatel: idxIndAnatel >= 0 ? (cols[idxIndAnatel] || '') : '',
+          prazoAnatel: idxPrazoAnatel >= 0 ? (cols[idxPrazoAnatel] || '') : '',
+          status: idxStatus1 >= 0 ? (cols[idxStatus1] || '') : '',
+          tipoIncidencia: idxTipoInc >= 0 ? (cols[idxTipoInc] || '') : '',
+          grupoResponsavel: idxGrupo >= 0 ? (cols[idxGrupo] || '') : '',
+          tipoAbert: idxTipoAbert >= 0 ? (cols[idxTipoAbert] || '') : '',
+          procedencia: idxProcedencia >= 0 ? (cols[idxProcedencia] || '') : '',
+          segmento: idxSegmento >= 0 ? (cols[idxSegmento] || '') : '',
+          dataCriacao: (idxDataCriacao >= 0 ? cols[idxDataCriacao] : '') || (idxDataReclamacao >= 0 ? cols[idxDataReclamacao] : ''),
+          tempoAtendimentoSeg: idxTempoAtendSeg >= 0 ? parseNum(cols[idxTempoAtendSeg]) : 0,
+          tempoAtendimentoHHMMSS: idxTempoAtendFmt >= 0 ? (cols[idxTempoAtendFmt] || '00:00:00') : '00:00:00',
+          tempoGestorSeg: idxTempoGestorSeg >= 0 ? parseNum(cols[idxTempoGestorSeg]) : 0,
+          tempoGestorHHMMSS: idxTempoGestorFmt >= 0 ? (cols[idxTempoGestorFmt] || '00:00:00') : '00:00:00',
+          protocoloAcionamento: idxProtocolo >= 0 ? (cols[idxProtocolo] || '') : '',
+          observacaoSheet: idxObs >= 0 ? (cols[idxObs] || '') : '',
+          statusOpSheet: idxStatusOp >= 0 ? (cols[idxStatusOp] || '') : ''
+        });
+      }
+      return records;
+    }
+
+    // -------------------------------------------------------------------------
+    // CARREGAMENTO DE DADOS ONLINE + FALLBACK
+    // -------------------------------------------------------------------------
+    async function loadData(isManualRefresh) {
+      const icon = document.getElementById('iconRefresh');
+      if (icon) icon.classList.add('animate-spin');
+
+      const badge = document.getElementById('dataSourceBadge');
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 7000);
+        const resp = await fetch(SHEET_CSV_URL, { cache: 'no-store', signal: controller.signal });
+        clearTimeout(timeoutId);
+
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const csvText = await resp.text();
+        const parsed = parseCSV(csvText);
+        if (!parsed.length) throw new Error('CSV vazio');
+
+        rawRecords = parsed;
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span>Sheets Online (${rawRecords.length} reg.)`;
+        if (isManualRefresh) showToast(`Planilha sincronizada com sucesso (${rawRecords.length} registros).`, 'success');
+      } catch (err) {
+        rawRecords = FALLBACK_RECORDS.map(r => ({ ...r }));
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span>Dados de Demonstração (${rawRecords.length} reg.)`;
+        if (isManualRefresh) showToast('Sem acesso direto ao Sheets (CORS/rede). Exibindo dados de demonstração.', 'warning');
+      } finally {
+        if (icon) icon.classList.remove('animate-spin');
+        const now = new Date();
+        document.getElementById('lastReadInfo').textContent = `Última leitura: ${now.toLocaleTimeString('pt-BR')}`;
+        populateRegionalFilter();
+        applyFilters();
+      }
+    }
+
+    function populateRegionalFilter() {
+      const select = document.getElementById('filterRegional');
+      const current = select.value;
+      const regionals = [...new Set(rawRecords.map(r => r.regionalSpi).filter(Boolean))].sort();
+      select.innerHTML = '<option value="">Todas as Regionais</option>' +
+        regionals.map(reg => `<option value="${escapeHtml(reg)}">${escapeHtml(reg)}</option>`).join('');
+      if (regionals.includes(current)) select.value = current;
+    }
+
+    // -------------------------------------------------------------------------
+    // ENRIQUECIMENTO + FILTROS + ORDENAÇÃO
+    // -------------------------------------------------------------------------
+    function enrichRecords() {
+      const metric = document.getElementById('tmrMetricSelect').value;
+      enrichedRecords = rawRecords.map(r => {
+        const tmrSeconds = metric === 'atendimento' ? r.tempoAtendimentoSeg : r.tempoGestorSeg;
+        const tmrFormatted = metric === 'atendimento' ? r.tempoAtendimentoHHMMSS : r.tempoGestorHHMMSS;
+        const { band, type } = classifyTMR(tmrSeconds);
+
+        const hist = historyStore[r.seq] || [];
+        const latest = hist.length > 0 ? hist[hist.length - 1] : null;
+        const statusOp = latest ? latest.newStatus : (r.statusOpSheet || 'Em fila de atendimento');
+        const lastObs = latest ? latest.obs : (r.observacaoSheet || '');
+
+        return {
+          ...r,
+          tmrSeconds,
+          tmrFormatted,
+          tmrBand: band,
+          tmrType: type,
+          statusOp,
+          lastObs,
+          historyCount: hist.length
+        };
+      });
+    }
+
+    function applyFilters() {
+      enrichRecords();
+
+      const fRegional = document.getElementById('filterRegional').value;
+      const fTmrType = document.getElementById('filterTmrType').value;
+      const fTmrBand = document.getElementById('filterTmrBand').value;
+      const fStatusOp = document.getElementById('filterStatusOp').value;
+      const fAnatel = document.getElementById('filterAnatel').value;
+      const fSearch = document.getElementById('filterSearch').value.trim().toLowerCase();
+
+      filteredRecords = enrichedRecords.filter(r => {
+        if (fRegional && r.regionalSpi !== fRegional) return false;
+        if (fTmrType && r.tmrType !== fTmrType) return false;
+        if (fTmrBand && r.tmrBand !== fTmrBand) return false;
+        if (fStatusOp && r.statusOp !== fStatusOp) return false;
+
+        if (fAnatel) {
+          const ind = r.indicadorAnatel.toLowerCase();
+          if (fAnatel === 'encerrado' && !ind.includes('encerrado')) return false;
+          if (fAnatel === 'critico' && !ind.includes('menos de 8')) return false;
+          if (fAnatel === 'contando' && !ind.includes('contando')) return false;
+        }
+
+        if (fSearch) {
+          const hay = `${r.seq} ${r.cliente} ${r.municipio} ${r.protocoloAcionamento} ${r.regionalSpi}`.toLowerCase();
+          if (!hay.includes(fSearch)) return false;
+        }
+        return true;
+      });
+
+      sortRecords();
+      updateKPIs();
+      renderCharts();
+      renderRegionalSummary();
+      renderDetailTable();
+      document.getElementById('filteredCountPill').textContent = `${filteredRecords.length} reg. exibidos`;
+    }
+
+    function clearFilters() {
+      document.getElementById('filterRegional').value = '';
+      document.getElementById('filterTmrType').value = '';
+      document.getElementById('filterTmrBand').value = '';
+      document.getElementById('filterStatusOp').value = '';
+      document.getElementById('filterAnatel').value = '';
+      document.getElementById('filterSearch').value = '';
+      applyFilters();
+    }
+
+    function sortTable(key) {
+      if (currentSort.key === key) {
+        currentSort.dir = currentSort.dir === 'asc' ? 'desc' : 'asc';
+      } else {
+        currentSort.key = key;
+        currentSort.dir = key === 'tmrSeconds' ? 'desc' : 'asc';
+      }
+      sortRecords();
+      renderDetailTable();
+    }
+
+    function sortRecords() {
+      const { key, dir } = currentSort;
+      const mult = dir === 'asc' ? 1 : -1;
+      filteredRecords.sort((a, b) => {
+        if (key === 'tmrSeconds') return (a.tmrSeconds - b.tmrSeconds) * mult;
+        const va = String(a[key] || '').toLowerCase();
+        const vb = String(b[key] || '').toLowerCase();
+        return va.localeCompare(vb, 'pt-BR') * mult;
+      });
+
+      // Atualiza indicadores visuais de ordenação
+      ['seq', 'cliente', 'regionalSpi', 'indicadorAnatel', 'tmrSeconds', 'tmrBand', 'statusOp'].forEach(k => {
+        const el = document.getElementById('sort-' + k);
+        if (el) el.textContent = k === key ? (dir === 'asc' ? '↑' : '↓') : '';
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // KPIs GERENCIAIS
+    // -------------------------------------------------------------------------
+    function updateKPIs() {
+      const total = filteredRecords.length;
+      const pct = (v) => total ? ((v / total) * 100).toFixed(1).replace('.', ',') + '%' : '0,0%';
+
+      const fluxo = filteredRecords.filter(r => r.tmrType === 'Fluxo').length;
+      const outlier = filteredRecords.filter(r => r.tmrType === 'Outlier').length;
+
+      const anatelEnc = filteredRecords.filter(r => r.indicadorAnatel.toLowerCase().includes('encerrado')).length;
+      const anatelCrit = filteredRecords.filter(r => r.indicadorAnatel.toLowerCase().includes('menos de 8')).length;
+      const anatelTotal = anatelEnc + anatelCrit;
+
+      const resolvidos = filteredRecords.filter(r => r.statusOp === 'Resolvido').length;
+      const emAtendimento = filteredRecords.filter(r => r.statusOp === 'Em atendimento').length;
+
+      const uniqueDays = new Set(filteredRecords.map(r => extractDateDDMM(r.dataCriacao)).filter(Boolean)).size || 1;
+      const avgPerDay = (total / uniqueDays).toFixed(1).replace('.', ',');
+
+      document.getElementById('kpiTotal').textContent = total.toLocaleString('pt-BR');
+      document.getElementById('kpiTotalSub').textContent = `Média: ${avgPerDay} BDs/dia (${uniqueDays} ${uniqueDays === 1 ? 'dia' : 'dias'})`;
+
+      document.getElementById('kpiFluxo').textContent = fluxo.toLocaleString('pt-BR');
+      document.getElementById('kpiFluxoPct').textContent = pct(fluxo);
+
+      document.getElementById('kpiOutlier').textContent = outlier.toLocaleString('pt-BR');
+      document.getElementById('kpiOutlierPct').textContent = pct(outlier);
+
+      document.getElementById('kpiAnatel').textContent = anatelTotal.toLocaleString('pt-BR');
+      document.getElementById('kpiAnatelPct').textContent = pct(anatelTotal);
+      document.getElementById('kpiAnatelSub').textContent = `${anatelEnc} encerrados • ${anatelCrit} < 8h`;
+
+      document.getElementById('kpiAtend').textContent = (resolvidos + emAtendimento).toLocaleString('pt-BR');
+      document.getElementById('kpiAtendPct').textContent = pct(resolvidos + emAtendimento);
+      document.getElementById('kpiAtendSub').textContent = `${resolvidos} resolvidos • ${emAtendimento} em atend.`;
+    }
+
+    // -------------------------------------------------------------------------
+    // GRÁFICOS (Chart.js)
+    // -------------------------------------------------------------------------
+    function renderCharts() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#94a3b8' : '#475569';
+      const gridColor = isDark ? 'rgba(31, 41, 55, 0.85)' : 'rgba(226, 232, 240, 0.9)';
+
+      // Destroi instâncias anteriores
+      Object.values(charts).forEach(c => c && c.destroy());
+
+      // 1) Gráfico Evolutivo Diário
+      const byDay = {};
+      filteredRecords.forEach(r => {
+        const key = extractDateSortable(r.dataCriacao);
+        if (!key) return;
+        if (!byDay[key]) byDay[key] = { label: extractDateDDMM(r.dataCriacao), fluxo: 0, outlier: 0 };
+        if (r.tmrType === 'Fluxo') byDay[key].fluxo++;
+        else byDay[key].outlier++;
+      });
+      const dayKeys = Object.keys(byDay).sort();
+      charts.evolution = new Chart(document.getElementById('chartEvolution'), {
+        type: 'bar',
+        data: {
+          labels: dayKeys.map(k => byDay[k].label),
+          datasets: [
+            {
+              label: 'Fluxo (≤ 24h)',
+              data: dayKeys.map(k => byDay[k].fluxo),
+              backgroundColor: '#10b981',
+              borderRadius: 6,
+              maxBarThickness: 38
+            },
+            {
+              label: 'Outlier (> 24h)',
+              data: dayKeys.map(k => byDay[k].outlier),
+              backgroundColor: '#ef4444',
+              borderRadius: 6,
+              maxBarThickness: 38
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { mode: 'index', intersect: false }
+          },
+          scales: {
+            x: { ticks: { color: textColor, font: { weight: '600' } }, grid: { display: false } },
+            y: { beginAtZero: true, ticks: { color: textColor, precision: 0 }, grid: { color: gridColor } }
+          }
+        }
+      });
+
+      // 2) Gráfico de Status Operacional (Doughnut)
+      const statusCounts = {};
+      STATUS_OPTIONS.forEach(s => statusCounts[s] = 0);
+      filteredRecords.forEach(r => {
+        statusCounts[r.statusOp] = (statusCounts[r.statusOp] || 0) + 1;
+      });
+      const statusLabels = Object.keys(statusCounts).filter(k => statusCounts[k] > 0);
+      const statusColors = {
+        'Em fila de atendimento': '#64748b',
+        'Acesso': '#06b6d4',
+        'Processo de acionamento': '#8b5cf6',
+        'Resolvido': '#10b981',
+        'Deslocamento técnico': '#f59e0b',
+        'Em validação': '#ec4899',
+        'Em atendimento': '#2563eb'
+      };
+
+      charts.status = new Chart(document.getElementById('chartStatus'), {
+        type: 'doughnut',
+        data: {
+          labels: statusLabels.length ? statusLabels : ['Sem dados'],
+          datasets: [{
+            data: statusLabels.length ? statusLabels.map(l => statusCounts[l]) : [1],
+            backgroundColor: statusLabels.length ? statusLabels.map(l => statusColors[l] || '#2563eb') : ['#334155'],
+            borderWidth: 2,
+            borderColor: isDark ? '#111827' : '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { color: textColor, boxWidth: 10, padding: 10, font: { size: 11 } }
+            }
+          }
+        }
+      });
+
+      // 3) Gráfico de Faixas TMR (Horizontal)
+      const bandCounts = {};
+      TMR_BAND_ORDER.forEach(b => bandCounts[b] = 0);
+      filteredRecords.forEach(r => bandCounts[r.tmrBand] = (bandCounts[r.tmrBand] || 0) + 1);
+      const total = filteredRecords.length || 1;
+      const bandColors = TMR_BAND_ORDER.map((b, idx) => idx < 3 ? '#10b981' : (idx < 5 ? '#f59e0b' : '#ef4444'));
+
+      charts.tmrBands = new Chart(document.getElementById('chartTmrBands'), {
+        type: 'bar',
+        data: {
+          labels: TMR_BAND_ORDER,
+          datasets: [{
+            label: 'Quantidade',
+            data: TMR_BAND_ORDER.map(b => bandCounts[b]),
+            backgroundColor: bandColors,
+            borderRadius: 6,
+            barThickness: 20
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.raw} BDs (${((ctx.raw / total) * 100).toFixed(1)}%)`
+              }
+            }
+          },
+          scales: {
+            x: { beginAtZero: true, ticks: { color: textColor, precision: 0 }, grid: { color: gridColor } },
+            y: { ticks: { color: textColor, font: { weight: '600' } }, grid: { display: false } }
+          }
+        }
+      });
+
+      // 4) Gráfico por Regional SPI (Barras Empilhadas)
+      const regMap = {};
+      filteredRecords.forEach(r => {
+        const reg = r.regionalSpi || 'N/I';
+        if (!regMap[reg]) regMap[reg] = { fluxo: 0, outlier: 0 };
+        if (r.tmrType === 'Fluxo') regMap[reg].fluxo++;
+        else regMap[reg].outlier++;
+      });
+      const regLabels = Object.keys(regMap).sort();
+
+      charts.regional = new Chart(document.getElementById('chartRegional'), {
+        type: 'bar',
+        data: {
+          labels: regLabels,
+          datasets: [
+            {
+              label: 'Fluxo',
+              data: regLabels.map(l => regMap[l].fluxo),
+              backgroundColor: '#2563eb',
+              borderRadius: 4
+            },
+            {
+              label: 'Outlier',
+              data: regLabels.map(l => regMap[l].outlier),
+              backgroundColor: '#f59e0b',
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { mode: 'index', intersect: false }
+          },
+          scales: {
+            x: { stacked: true, ticks: { color: textColor, font: { weight: '600' } }, grid: { display: false } },
+            y: { stacked: true, beginAtZero: true, ticks: { color: textColor, precision: 0 }, grid: { color: gridColor } }
+          }
+        }
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // RESUMO TABULAR POR REGIONAL SPI
+    // -------------------------------------------------------------------------
+    function renderRegionalSummary() {
+      const tbody = document.getElementById('regionalSummaryBody');
+      const total = filteredRecords.length || 1;
+      const map = {};
+
+      filteredRecords.forEach(r => {
+        const k = r.regionalSpi || 'N/I';
+        if (!map[k]) map[k] = { total: 0, fluxo: 0, outlier: 0, encerrado: 0 };
+        map[k].total++;
+        if (r.tmrType === 'Fluxo') map[k].fluxo++;
+        else map[k].outlier++;
+        if (r.indicadorAnatel.toLowerCase().includes('encerrado')) map[k].encerrado++;
+      });
+
+      const keys = Object.keys(map).sort((a, b) => map[b].total - map[a].total);
+      if (!keys.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-slate-400">Sem dados para exibir.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = keys.map(k => {
+        const d = map[k];
+        const part = ((d.total / total) * 100).toFixed(1).replace('.', ',');
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-[#1f2937]/40 transition">
+            <td class="py-2.5 px-3 font-bold text-slate-900 dark:text-white">${escapeHtml(k)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold">${d.total}</td>
+            <td class="py-2.5 px-3 text-right text-slate-500 dark:text-slate-400">${part}%</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-emerald-600 dark:text-emerald-400">${d.fluxo}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-amber-600 dark:text-amber-400">${d.outlier}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-red-600 dark:text-red-400">${d.encerrado}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // TABELA DETALHADA
+    // -------------------------------------------------------------------------
+    function renderDetailTable() {
+      const tbody = document.getElementById('detailTableBody');
+      const emptyState = document.getElementById('emptyState');
+      document.getElementById('tableCountBadge').textContent = `${filteredRecords.length} ${filteredRecords.length === 1 ? 'registro' : 'registros'}`;
+
+      if (!filteredRecords.length) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      tbody.innerHTML = filteredRecords.map(r => {
+        const anatelBadge = getAnatelBadge(r.indicadorAnatel, r.prazoAnatel);
+        const tmrBadge = r.tmrType === 'Fluxo'
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">${escapeHtml(r.tmrBand)} • Fluxo</span>`
+          : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25">${escapeHtml(r.tmrBand)} • Outlier</span>`;
+        const statusBadge = getStatusBadge(r.statusOp);
+
+        const obsText = r.lastObs
+          ? `<span class="text-slate-700 dark:text-slate-200 line-clamp-2" title="${escapeHtml(r.lastObs)}">${escapeHtml(r.lastObs)}</span>`
+          : `<span class="text-slate-400 italic">Sem observação</span>`;
+
+        const histPill = r.historyCount > 0
+          ? `<span class="ml-1 inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400">${r.historyCount}</span>`
+          : '';
+
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-[#1f2937]/40 transition">
+            <td class="py-3 px-4 font-mono font-bold text-blue-600 dark:text-blue-400 whitespace-nowrap">${escapeHtml(r.seq)}</td>
+            <td class="py-3 px-4">
+              <div class="font-semibold text-slate-900 dark:text-white leading-tight">${escapeHtml(r.cliente)}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(r.municipio)} • ${escapeHtml(r.segmento)}</div>
+            </td>
+            <td class="py-3 px-4 font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap">${escapeHtml(r.regionalSpi)}</td>
+            <td class="py-3 px-4 whitespace-nowrap">${anatelBadge}</td>
+            <td class="py-3 px-4 font-mono font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap">${escapeHtml(r.tmrFormatted)}</td>
+            <td class="py-3 px-4 whitespace-nowrap">${tmrBadge}</td>
+            <td class="py-3 px-4 whitespace-nowrap">${statusBadge}</td>
+            <td class="py-3 px-4 text-xs max-w-[260px]">${obsText}</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">
+              <button onclick="openManageModal('${escapeHtml(r.seq)}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600/10 hover:bg-blue-600 text-blue-600 dark:text-blue-400 hover:text-white border border-blue-500/25 transition cursor-pointer">
+                <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+                Gerenciar${histPill}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function getAnatelBadge(ind, prazo) {
+      const lower = String(ind || '').toLowerCase();
+      if (lower.includes('encerrado')) {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/25">Encerrado</span>`;
+      }
+      if (lower.includes('menos de 8')) {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25">&lt; 8h (${escapeHtml(prazo)})</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">${escapeHtml(prazo || 'No prazo')}</span>`;
+    }
+
+    function getStatusBadge(status) {
+      const styles = {
+        'Em fila de atendimento': 'bg-slate-500/10 text-slate-600 dark:text-slate-300 border-slate-500/25',
+        'Acesso': 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/25',
+        'Processo de acionamento': 'bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/25',
+        'Resolvido': 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25',
+        'Deslocamento técnico': 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25',
+        'Em validação': 'bg-pink-500/10 text-pink-600 dark:text-pink-400 border-pink-500/25',
+        'Em atendimento': 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/25'
+      };
+      const cls = styles[status] || styles['Em fila de atendimento'];
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${cls}">${escapeHtml(status)}</span>`;
+    }
+
+    // -------------------------------------------------------------------------
+    // MODAL GERENCIAR BD + HISTÓRICO
+    // -------------------------------------------------------------------------
+    function openManageModal(seq) {
+      const record = enrichedRecords.find(r => r.seq === seq);
+      if (!record) return;
+
+      activeModalSeq = seq;
+      document.getElementById('modalSeqTitle').textContent = `#${record.seq}`;
+      document.getElementById('modalClienteSub').textContent = `${record.cliente} • ${record.municipio}`;
+      document.getElementById('mSeq').textContent = record.seq;
+      document.getElementById('mCliente').textContent = record.cliente || '-';
+      document.getElementById('mLP').textContent = record.numeroLp || '-';
+      document.getElementById('mMunicipio').textContent = record.municipio || '-';
+      document.getElementById('mRegional').textContent = record.regionalSpi || '-';
+      document.getElementById('mAnatel').textContent = `${record.indicadorAnatel} (${record.prazoAnatel || '-'})`;
+      document.getElementById('mTempoGestor').textContent = record.tempoGestorHHMMSS || '00:00:00';
+      document.getElementById('mFaixaTmr').innerHTML = record.tmrType === 'Fluxo'
+        ? `<span class="text-emerald-600 dark:text-emerald-400">${escapeHtml(record.tmrBand)} (Fluxo)</span>`
+        : `<span class="text-amber-600 dark:text-amber-400">${escapeHtml(record.tmrBand)} (Outlier)</span>`;
+      document.getElementById('mProtocolo').textContent = record.protocoloAcionamento || '-';
+      document.getElementById('mTecnico').textContent = record.nomeTecnico || '-';
+
+      document.getElementById('mStatusSelect').value = STATUS_OPTIONS.includes(record.statusOp)
+        ? record.statusOp
+        : 'Em fila de atendimento';
+      document.getElementById('mObsInput').value = '';
+
+      renderModalHistory(seq);
+
+      const modal = document.getElementById('manageModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeManageModal() {
+      const modal = document.getElementById('manageModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      activeModalSeq = null;
+    }
+
+    function saveBdUpdate(e) {
+      e.preventDefault();
+      if (!activeModalSeq) return;
+
+      const record = enrichedRecords.find(r => r.seq === activeModalSeq);
+      const newStatus = document.getElementById('mStatusSelect').value;
+      const operator = document.getElementById('mOperatorInput').value.trim() || 'Operador O&M';
+      const obs = document.getElementById('mObsInput').value.trim();
+
+      if (!historyStore[activeModalSeq]) historyStore[activeModalSeq] = [];
+      historyStore[activeModalSeq].push({
+        timestamp: new Date().toLocaleString('pt-BR'),
+        operator,
+        prevStatus: record ? record.statusOp : 'Em fila de atendimento',
+        newStatus,
+        obs
+      });
+
+      saveHistoryStore();
+      applyFilters();
+      renderModalHistory(activeModalSeq);
+      document.getElementById('mObsInput').value = '';
+      showToast(`BD #${activeModalSeq} atualizado para "${newStatus}".`, 'success');
+    }
+
+    function renderModalHistory(seq) {
+      const container = document.getElementById('modalHistoryTimeline');
+      const hist = (historyStore[seq] || []).slice().reverse();
+
+      if (!hist.length) {
+        container.innerHTML = `
+          <div class="text-xs text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-[#0b1120] border border-dashed border-slate-200 dark:border-[#1f2937] rounded-xl p-4 text-center">
+            Nenhuma alteração registrada ainda para este BD.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = hist.map(item => `
+        <div class="relative pl-5 border-l-2 border-blue-500/40 pb-2">
+          <span class="absolute -left-[5px] top-1 w-2 h-2 rounded-full bg-blue-500"></span>
+          <div class="bg-slate-50 dark:bg-[#0b1120] border border-slate-200 dark:border-[#1f2937] rounded-xl p-3 text-xs space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-semibold text-slate-800 dark:text-slate-200">${escapeHtml(item.operator)}</span>
+              <span class="text-[11px] font-mono text-slate-400">${escapeHtml(item.timestamp)}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span class="px-2 py-0.5 rounded bg-slate-200 dark:bg-[#1f2937] text-slate-600 dark:text-slate-300">${escapeHtml(item.prevStatus)}</span>
+              <span class="text-slate-400">→</span>
+              ${getStatusBadge(item.newStatus)}
+            </div>
+            ${item.obs ? `<p class="text-slate-700 dark:text-slate-300 pt-1">${escapeHtml(item.obs)}</p>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // EXPORTAÇÃO CSV
+    // -------------------------------------------------------------------------
+    function exportFilteredCSV() {
+      if (!filteredRecords.length) {
+        showToast('Não há registros para exportar.', 'warning');
+        return;
+      }
+      const headers = [
+        'Seq', 'Cliente', 'Numero_LP', 'Municipio', 'Regional_SPI',
+        'Indicador_Prazo_Anatel', 'Prazo_Anatel', 'Tempo_Gestor_HHMMSS',
+        'Faixa_TMR', 'Tipo_TMR', 'Status_Operacional', 'Ultima_Observacao'
+      ];
+      const rows = filteredRecords.map(r => [
+        r.seq, r.cliente, r.numeroLp, r.municipio, r.regionalSpi,
+        r.indicadorAnatel, r.prazoAnatel, r.tempoGestorHHMMSS,
+        r.tmrBand, r.tmrType, r.statusOp, r.lastObs
+      ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(';'));
+
+      const csv = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `portal-b2b-om-bds-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV exportado com sucesso!', 'success');
+    }
+
+    // -------------------------------------------------------------------------
+    // HELPERS
+    // -------------------------------------------------------------------------
+    function extractDateDDMM(str) {
+      const m = String(str || '').match(/(\d{2})\/(\d{2})/);
+      return m ? `${m[1]}/${m[2]}` : '';
+    }
+
+    function extractDateSortable(str) {
+      const m = String(str || '').match(/(\d{2})\/(\d{2})\/(\d{2,4})/);
+      if (!m) return '';
+      const yy = m[3].length === 2 ? '20' + m[3] : m[3];
+      return `${yy}-${m[2]}-${m[1]}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        warning: 'bg-amber-600 text-white border-amber-500',
+        error: 'bg-red-600 text-white border-red-500'
+      };
+      const el = document.createElement('div');
+      el.className = `toast-animate pointer-events-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-lg border ${colors[type] || colors.success}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 250);
+      }, 3200);
+    }
+
+    // Fecha modal com ESC ou clique fora
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && activeModalSeq) closeManageModal();
+    });
+    document.getElementById('manageModal').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeManageModal();
+    });
+  </script>
+</body>
+</html>
