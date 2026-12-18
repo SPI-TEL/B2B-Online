@@ -336,9 +336,11 @@
             <h2 class="text-xs font-bold text-white leading-tight">TMR (Faixas)</h2>
             <p class="text-[10px] text-slate-400">Qtd no topo • % na base</p>
           </div>
-          <div class="flex items-center gap-2 text-[9px] text-slate-300">
-            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-emerald-600"></span>Fluxo</span>
-            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-[#f97316]"></span>Outlier</span>
+          <div class="flex items-center gap-1.5 text-[9px] text-slate-300">
+            <span class="inline-flex items-center gap-0.5"><span class="w-2 h-2 rounded-sm bg-[#388e3c]"></span>≤24h</span>
+            <span class="inline-flex items-center gap-0.5"><span class="w-2 h-2 rounded-sm bg-[#ffc107]"></span>1d</span>
+            <span class="inline-flex items-center gap-0.5"><span class="w-2 h-2 rounded-sm bg-[#ff7043]"></span>2-3d</span>
+            <span class="inline-flex items-center gap-0.5"><span class="w-2 h-2 rounded-sm bg-[#b71c1c]"></span>≥4d</span>
           </div>
         </div>
         <div class="relative h-[220px] w-full">
@@ -513,6 +515,16 @@
       '2 a 3 dias',
       '4 a 5 dias',
       'acima de 5'
+    ];
+
+    const TMR_BAND_COLORS = [
+      '#388e3c', // Até 4h
+      '#388e3c', // até 12h
+      '#388e3c', // de 12h a 24h
+      '#ffc107', // 1 dia
+      '#ff7043', // 2 a 3 dias
+      '#b71c1c', // 4 a 5 dias
+      '#d32f2f'  // acima de 5
     ];
 
     const FALLBACK_RECORDS = [
@@ -838,7 +850,7 @@
           ctx.fillText(String(val), bar.x, bar.y - 5);
           const barHeight = bar.base - bar.y;
           if (barHeight >= 18) {
-            ctx.fillStyle = '#ffffff';
+            ctx.fillStyle = (i === 3) ? '#0f172a' : '#ffffff';
             ctx.font = 'bold 9px sans-serif';
             ctx.fillText(pct, bar.x, bar.base - 5);
           } else if (val > 0) {
@@ -879,14 +891,12 @@
       const gridColor = isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(148, 163, 184, 0.1)';
       const legendColor = isLight ? '#0f172a' : '#cbd5e1';
       const doughnutBorder = isLight ? '#ffffff' : '#111827';
-      const fluxoGreen = isLight ? '#047857' : '#10b981';
       const fluxoBlue = isLight ? '#1d4ed8' : '#2563eb';
-      const outlierOrange = '#f97316'; // Laranja exatamente igual à imagem 1
+      const outlierOrange = '#f97316';
       const total = filteredRecords.length;
 
-      // 1. TMR (Faixas)
+      // 1. TMR (Faixas) — cores exatas da referência
       const tmrCounts = TMR_BANDS_ORDER.map(b => filteredRecords.filter(r => r.tmrBand === b).length);
-      const tmrColors = TMR_BANDS_ORDER.map((_, idx) => idx <= 2 ? fluxoGreen : outlierOrange);
       if (charts.tmr) charts.tmr.destroy();
       charts.tmr = new Chart(document.getElementById('chartTmr'), {
         type: 'bar',
@@ -894,7 +904,7 @@
           labels: ['≤4h', '≤12h', '12-24h', '1d', '2-3d', '4-5d', '>5d'],
           datasets: [{
             data: tmrCounts,
-            backgroundColor: tmrColors,
+            backgroundColor: TMR_BAND_COLORS,
             borderRadius: 4,
             barPercentage: 0.72
           }]
